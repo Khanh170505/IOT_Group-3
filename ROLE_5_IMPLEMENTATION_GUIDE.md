@@ -14,6 +14,8 @@ Use [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3) as the only projec
 | [STATUS.md](STATUS.md) | Implemented code and open acceptance |
 | [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) | Requirements/contract review and integration ownership |
 | [Role 3 guide](ROLE_3_IMPLEMENTATION_GUIDE.md) | Firmware milestones, fault controls and expected handoff |
+| [D3 system architecture](role%201/D3_SYSTEM_ARCHITECTURE.md) | Components, deployment, security and source boundaries |
+| [D5 database design](role%204/D5_DATABASE_DESIGN.md) | Full field dictionary, constraints/indexes, transactions and retention expectations |
 | [Unit test project](tests/Iaq.Tests/Iaq.Tests.csproj) | Existing source-level checks |
 | [Integration script](scripts/verify_integration.py) | Real HTTPS/MQTT/database checks using test devices |
 | [Persistence script](scripts/verify_persistence.py) | Schema, cleanup fixtures, database loss, ACL and retained-publication checks |

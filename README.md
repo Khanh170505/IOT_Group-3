@@ -2,7 +2,7 @@
 
 Simulation-only indoor air quality monitoring: temperature, humidity, estimated eCO2 and ENS160 AQI (1–5). The local MQTT publisher simulates device data; Mosquitto, the ASP.NET Core backend, PostgreSQL and the browser dashboard run as real services. Physical hardware is outside scope. Wokwi firmware/gateway integration remains open.
 
-This repository contains source/configuration and five Markdown documents: this README, [STATUS.md](STATUS.md), and detailed guides for [Role 2](ROLE_2_IMPLEMENTATION_GUIDE.md), [Role 3](ROLE_3_IMPLEMENTATION_GUIDE.md), and [Role 5](ROLE_5_IMPLEMENTATION_GUIDE.md). It excludes course reports, reference documents, screenshots, historical execution evidence and private credentials.
+This repository contains source/configuration, five root Markdown guides, and the reviewed D3/D5 design reports. The root guides are this README, [STATUS.md](STATUS.md), and the guides for [Role 2](ROLE_2_IMPLEMENTATION_GUIDE.md), [Role 3](ROLE_3_IMPLEMENTATION_GUIDE.md), and [Role 5](ROLE_5_IMPLEMENTATION_GUIDE.md). Other course reports, reference documents, screenshots, historical execution evidence and private credentials are not included.
 
 Use **https://github.com/Khanh170505/IOT_Group-3** as the team's only project repository. These instructions use files in this repository or private configuration generated on the receiving machine. No other project repository or unavailable document is required. The [device integration contract](#device-integration-contract) supplies the details needed by role 3; [STATUS.md](STATUS.md) lists ownership and open work. Role 3 should follow the [detailed firmware and Wokwi guide](ROLE_3_IMPLEMENTATION_GUIDE.md) for milestones, examples, tests and handoff.
 
@@ -15,6 +15,15 @@ Use **https://github.com/Khanh170505/IOT_Group-3** as the team's only project re
 | 5. Testing and presentation | [ROLE_5_IMPLEMENTATION_GUIDE.md](ROLE_5_IMPLEMENTATION_GUIDE.md) | Independent tests/Postman, actual evidence, D7/D8 and demo/slides/video |
 
 Read the guide for your assigned role after setup and STATUS. These are work instructions, not completed role deliverables or acceptance reports. The official assignment/rubric is not included; role 2 obtains it from the course/team and confirms the submission requirements.
+
+## Role 1 and Role 4 design reports
+
+| Owner | Folder | Reviewed document |
+|---|---|---|
+| Role 1, Software lead | `role 1/` | [D3: system architecture](role%201/D3_SYSTEM_ARCHITECTURE.md) |
+| Role 4, Database and documentation | `role 4/` | [D5: database design](role%204/D5_DATABASE_DESIGN.md) |
+
+D3 describes components, deployment, interfaces, security and data flows. D5 documents the complete table dictionary, relationships, constraints/indexes, migrations, transactions and retention. Both were reviewed against the current source and SQL snapshot. They distinguish implemented design from pending firmware/acceptance. Docker was unavailable during the document review, so their publication does not claim new live-service/database or backup/restore results.
 
 ## Requirements
 
@@ -131,6 +140,8 @@ If Docker is unreachable, start its Linux engine. If the chart is empty, start t
 | `simulator/BufferChecks/` | Focused queue checks |
 | `infra/`, `compose.yaml`, `scripts/` | Broker configuration, deployment and verification utilities |
 | `tests/` | Unit tests and real-browser scripts |
+| `role 1/D3_SYSTEM_ARCHITECTURE.md` | Role 1 architecture report |
+| `role 4/D5_DATABASE_DESIGN.md` | Role 4 database report |
 
 The database tables are `devices`, `measurements`, `threshold_settings`, `alert_states`, `alert_episodes`, and `status_requests`. Each report has a unique `(device_id, report_id)`. Ingestion stores measurements and alert changes transactionally, then acknowledges after commit. Hourly cleanup removes measurements older than seven days, closed alerts closed more than seven days ago and old status requests; latest snapshots, thresholds and active states remain separate.
 
@@ -282,4 +293,4 @@ APIs use operator cookie authentication. `GET /api/session` supplies a CSRF toke
 10. Deliver source, pinned build configuration, `diagram.json` and `wokwi.toml` with matching board/build paths. These files remain future outputs.
 11. Record actual tests and update README/STATUS with setup changes and limitations. Keep README, STATUS and all role guides consistent with the accepted implementation.
 
-Role 2 maintains this contract with roles 1/3. No separate unavailable project document is needed to start. Course reports/presentation material listed as pending in STATUS are future submission outputs.
+Role 2 maintains this contract with roles 1/3. No separate unavailable project document is needed to start. D3/D5 are available in the role folders; the remaining reports/presentation material marked pending in STATUS are future submission outputs.

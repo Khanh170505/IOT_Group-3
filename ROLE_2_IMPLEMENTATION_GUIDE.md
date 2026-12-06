@@ -14,6 +14,8 @@ The team's only project repository is [IOT_Group-3](https://github.com/Khanh1705
 | [STATUS.md](STATUS.md) | Existing implementation, owners and open acceptance |
 | [Role 3 guide](ROLE_3_IMPLEMENTATION_GUIDE.md) | Firmware/Wokwi responsibilities, message examples and handoff |
 | [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md) | Independent tests, Postman, evidence and demo preparation |
+| [D3 system architecture](role%201/D3_SYSTEM_ARCHITECTURE.md) | Implemented architecture, deployment and pending firmware integration |
+| [D5 database design](role%204/D5_DATABASE_DESIGN.md) | Actual schema, transactions, constraints and retention |
 | [Program.cs](backend/Iaq.Api/Program.cs) | Authentication, sessions, CSRF, rate limiting and health |
 | [DeviceEndpoints.cs](backend/Iaq.Api/Services/DeviceEndpoints.cs) | Implemented API routes and response behavior |
 | [Telemetry.cs](backend/Iaq.Api/Domain/Telemetry.cs) | Payload validation, defaults, freshness and comparisons |
