@@ -1,0 +1,13 @@
+.git
+.secrets
+.tools
+.runtime
+**/bin
+**/obj
+evidence
+references-*
+roles-*
+*.zip
+*.key
+*.pfx
+.env

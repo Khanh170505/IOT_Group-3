@@ -1,0 +1,47 @@
+# Private configuration and generated state
+.secrets/
+.tools/
+.runtime/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+*.crt
+*.cer
+.aws/
+.codex/
+.agents/
+
+# Dependencies, build outputs and temporary files
+**/bin/
+**/obj/
+**/node_modules/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+TestResults/
+.vs/
+.idea/
+*.user
+*.suo
+*.log
+*.tmp
+*.bak
+*.zip
+Thumbs.db
+.DS_Store
+output/
+evidence/
+firmware/.pio/
+firmware/include/secrets.h
+
+# This publication contains source/configuration and two root Markdown files.
+docs/
+contracts/
+references-*/
+roles-*/
