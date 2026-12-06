@@ -2,6 +2,8 @@
 
 Updated: 06 December 2026. Scope: simulation-only Indoor Air Quality project. This code publication covers Software lead (role 1) and Database & documentation (role 4). Physical hardware implementation/demo is outside scope. This file describes implemented code and outstanding acceptance separately.
 
+The team's only project repository is **https://github.com/Khanh170505/IOT_Group-3**. Use this file, [README.md](README.md), and the source present here. No instruction requires a previous repository or an unavailable project document. Files described as pending below are future outputs, not files that already exist.
+
 ## Implemented
 
 ### Role 1 — Software lead
@@ -22,14 +24,23 @@ Updated: 06 December 2026. Scope: simulation-only Indoor Air Quality project. Th
 - Per-device transaction locking, consistent latest/alerts read snapshots and seven-day cleanup that preserves thresholds/latest/active state.
 - SQL schema snapshot in `database/schema.sql`; English default-room-name migration.
 - Standalone setup/run/test/recovery instructions in README and this implementation/remaining-work summary.
+- The current device MQTT contract and role 3 implementation sequence in [README.md](README.md#device-integration-contract), derived from this repository's source and awaiting role 2's review.
 
-Full D3/D5 documents, original role briefs, the MQTT/HTTP proposal, handoff reports, references and historical evidence were produced in the earlier full project delivery. They are intentionally absent from this code-only repository; this publication is not a complete D1–D8 submission package.
+This repository contains code/configuration and exactly two Markdown documents, README.md and STATUS.md. Standalone D1–D8 reports, screenshots, historical execution evidence and the final presentation package are not included. Prepare required submission items as future work. Start integration with README's contract and the existing source; no separate report is a prerequisite.
 
 ## Verification status
 
-Earlier author runs on 04 December 2026 recorded 24 passing unit tests, eight integration groups, five persistence/broker groups, seven functional browser groups and five static UI groups. Separate checks covered real elapsed reporting/offline behavior and chart marker spacing. Historical reports/screenshots are not included here; these numbers are prior observations, not a fresh independent acceptance result for this publication.
+Author source-publication checks on 06 December 2026 passed in this repository's checkout: all 24 unit tests; publisher BufferChecks covering overflow, acknowledged/duplicate churn, out-of-order acknowledgements and bounded membership; and SetupTool build with zero warnings/errors. These checks also compiled the backend and publisher. The publication passed a private-credential/token scan and contained exactly README.md and STATUS.md as Markdown files. These are observed author results, not independent acceptance or attached execution evidence.
 
-Fresh source-publication checks on 06 December 2026 passed in the separate code-only checkout: all 24 unit tests; publisher BufferChecks covering overflow, acknowledged/duplicate churn, out-of-order acknowledgements and bounded membership; and SetupTool build with zero warnings/errors. These checks also compiled the backend and publisher. The selected files matched the original source (apart from line-ending normalization), passed a private-credential/token scan, and contained exactly README.md and STATUS.md as Markdown files. No running-service, browser or long-duration tests were repeated for this publication.
+Rerun the corresponding checks using these files present here:
+
+```powershell
+dotnet test tests/Iaq.Tests/Iaq.Tests.csproj
+dotnet run --project simulator/BufferChecks/BufferChecks.csproj
+dotnet build simulator/SetupTool/SetupTool.csproj
+```
+
+Service/browser verification source is available in `scripts/verify_integration.py`, `scripts/verify_persistence.py`, `scripts/verify_timing.py`, `tests/browser_smoke.py` and `tests/ui_polish_smoke.py`. Follow README to generate new local results under the ignored `evidence/` directory. This repository does not ship those result files, so this status does not cite unavailable reports as proof. Service, browser and long-duration acceptance need fresh recorded runs on the integrated version.
 
 The code can be rechecked using README's commands. Wokwi firmware/gateway end-to-end operation, independent role 5 acceptance, a 24-hour run, a seven-day trial and reproduction by another group remain unverified.
 
@@ -38,10 +49,23 @@ The code can be rechecked using README's commands. Wokwi firmware/gateway end-to
 | Role | Work still needed |
 |---|---|
 | 1 — Software lead | Integrate role 3 firmware against the real broker/API; resolve defects from independent tests; verify delivery/recovery behavior with the actual firmware; support external reproduction and accepted-version release |
-| 2 — Requirements and integration | Finalize D1/D6 and the MQTT/HTTP contract, align all deliverables with simulation-only scope, confirm instructor submission requirements, and coordinate integration/acceptance |
-| 3 — Simulation and firmware | Deliver ESP32-C3/Wokwi firmware, mock sensor scenarios, diagram.json/wokwi.toml, TLS/gateway configuration, UTC synchronization, queue/retry/replay/status behavior and simulated disconnect/overflow/reboot tests; complete D2/D4 as required |
-| 4 — Database and documentation | Cross-check actual firmware report IDs/timestamps/values against stored records; update the full D3/D5 and handoff material after integration; verify backup/restore and setup on a receiving machine; assemble the final documentation outside this code-only repository |
+| 2 — Requirements and integration | Review/finalize README's device contract and HTTP behavior against the source, maintain the requirements/acceptance matrix, confirm instructor submission requirements and coordinate integration; prepare required D1/D6 reports as future outputs |
+| 3 — Simulation and firmware | Use README's contract to build the missing ESP32-C3/Wokwi firmware under a proposed firmware/ directory; deliver mock scenarios, diagram.json/wokwi.toml, TLS/gateway setup, UTC synchronization, queue/retry/replay/status behavior and disconnect/overflow/reboot tests; prepare required D2/D4 outputs |
+| 4 — Database and documentation | Cross-check actual firmware report IDs/timestamps/values against stored records; maintain README, STATUS and database/schema.sql after agreed changes; verify backup/restore and setup on a receiving machine; prepare required architecture/database reports and handoff material as future outputs |
 | 5 — Testing and presentation | Independently rerun acceptance/security/fault tests, prepare/run Postman, verify Wokwi end-to-end, record D7/D8 and demo/screenshots/video/slides, run 24-hour/seven-day trials with explicit source and duration, and document external reproduction |
+
+## Files present and future outputs
+
+| Available now | Not implemented or not included |
+|---|---|
+| Backend/API/dashboard in `backend/Iaq.Api/` | ESP32-C3/Wokwi firmware and its build/project configuration |
+| Database mapping/migrations in `backend/Iaq.Api/Persistence/` and `database/schema.sql` | Wokwi `diagram.json` and `wokwi.toml` |
+| MQTT/Compose configuration, initialization/start/stop scripts and SetupTool | Verified gateway entitlement and accepted firmware MQTT/TLS integration |
+| Local publisher and BufferChecks | Firmware recovery/queue/status acceptance |
+| Unit, browser and integration test source | A delivered Postman collection, official screenshots/video/slides and independent test reports |
+| README setup/operations instructions and device contract; this status | Standalone course D1–D8 reports and completed duration/reproduction evidence |
+
+D1–D8 name future course outputs: D1 requirements, D2 BOM/component choices, D3 architecture, D4 simulation/wiring, D5 database design, D6 interfaces/Postman, D7 screenshots/demo and D8 actual faults/lessons. Existing source and README supply implementation inputs; they do not mean all reports are finished. Role 2 confirms the instructor's exact required format. Keep extra Markdown documents outside this repository unless the team changes the two-file rule.
 
 ## Integration and acceptance checklist
 

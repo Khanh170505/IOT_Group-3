@@ -4,6 +4,8 @@ Simulation-only indoor air quality monitoring: temperature, humidity, estimated 
 
 This repository contains source/configuration and exactly two Markdown documents: this guide and [STATUS.md](STATUS.md). It excludes reports, reference documents, screenshots, historical execution evidence and private credentials.
 
+Use **https://github.com/Khanh170505/IOT_Group-3** as the team's only project repository. These instructions use files in this repository or private configuration generated on the receiving machine. No other project repository or unavailable document is required. The [device integration contract](#device-integration-contract) supplies the details needed by role 3; [STATUS.md](STATUS.md) lists ownership and open work.
+
 ## Requirements
 
 - Windows with PowerShell 7 (`pwsh`); Windows PowerShell 5.1 is unsupported.
@@ -122,6 +124,152 @@ If Docker is unreachable, start its Linux engine. If the chart is empty, start t
 
 The database tables are `devices`, `measurements`, `threshold_settings`, `alert_states`, `alert_episodes`, and `status_requests`. Each report has a unique `(device_id, report_id)`. Ingestion stores measurements and alert changes transactionally, then acknowledges after commit. Hourly cleanup removes measurements older than seven days, closed alerts closed more than seven days ago and old status requests; latest snapshots, thresholds and active states remain separate.
 
-MQTT topics: `iaq/v1/{device_id}/{telemetry,ack,command,status}`; retained messages are forbidden. Wire fields use exact snake_case, numeric values and UTC timestamps. Payload definitions and validation are in `backend/Iaq.Api/Domain/Telemetry.cs` and `backend/Iaq.Api/Services/Ingestion.cs`; routing is in `MqttWorker.cs` and `DeviceEndpoints.cs`. Role 2 still needs to finalize the external contract.
+MQTT topics: `iaq/v1/{device_id}/{telemetry,ack,command,status}`; retained messages are forbidden. Use the device integration contract below. Role 2 must review it against the source and maintain agreed changes here.
 
 For future Wokwi integration, use `host.wokwi.internal:8883` through an authorized gateway, the selected device account and `.secrets/ca.crt`. Do not embed operator/backend accounts, other device passwords or the CA private key in firmware. Firmware/gateway execution is not implemented or accepted by this publisher.
+
+## Device integration contract
+
+This describes the current server implementation and awaits role 2's contract review. Report any difference between this section and the source before changing either side. All source links below point to files in this repository:
+
+| Source | Behavior |
+|---|---|
+| [Telemetry.cs](backend/Iaq.Api/Domain/Telemetry.cs) | Required fields, ranges, freshness, duplicate comparison, JSON options and thresholds |
+| [StrictUtcConverter.cs](backend/Iaq.Api/Domain/StrictUtcConverter.cs) | Accepted UTC timestamps |
+| [Ingestion.cs](backend/Iaq.Api/Services/Ingestion.cs) | Stored ack, immutable report identity, latest/alerts and status matching |
+| [MqttWorker.cs](backend/Iaq.Api/Services/MqttWorker.cs) | Routing, QoS and TLS handling |
+| [DeviceEndpoints.cs](backend/Iaq.Api/Services/DeviceEndpoints.cs) | HTTP routes, history bounds and status timeout |
+| [mosquitto.conf](infra/mosquitto/mosquitto.conf) | Broker limits, retained policy and effective client identity |
+
+### Identity and topics
+
+The server registers `room-01` through `room-10`. Start with one assigned identity and its device MQTT account. Generate private credentials locally or request only that account and the public CA from the server owner.
+
+| Firmware direction | Topic for room-01 | Purpose |
+|---|---|---|
+| Publish | `iaq/v1/room-01/telemetry` | Measurement |
+| Subscribe | `iaq/v1/room-01/ack` | Database storage acknowledgement |
+| Subscribe | `iaq/v1/room-01/command` | Status request |
+| Publish | `iaq/v1/room-01/status` | Correlated status reply |
+
+Use verified TLS on port `8883` and `retain=false`. The broker rejects retained publications. Backend ack/command publications use QoS 1; document the firmware library's actual QoS. A broker PUBACK does not confirm database storage.
+
+The broker uses the authenticated username as the effective client ID. Do not run two clients with the same account, including publisher plus firmware. Restore ack/command subscriptions after reconnect as required by the session configuration.
+
+### Telemetry
+
+All eleven fields are required. Names are case-sensitive snake_case. Extra fields, quoted numbers and wrong types are rejected. This is a shape example: replace its ID and timestamp with a unique ID and synchronized UTC for each new measurement.
+
+```json
+{
+	"device_id": "room-01",
+	"report_id": "room-01-example-boot1-000001",
+	"measured_at": "2026-12-06T10:00:00Z",
+	"temperature_c": 25.0,
+	"humidity_rh": 50.0,
+	"eco2_ppm": 600,
+	"aqi": 2,
+	"valid": true,
+	"source": "wokwi",
+	"replayed": false
+}
+```
+
+| Field | Accepted value |
+|---|---|
+| `device_id` | Registered identity matching the topic |
+| `report_id` | Nonblank string, at most 96 characters; unique per device for each new report |
+| `measured_at` | Original ISO 8601 UTC time with `T` and suffix `Z` or `+00:00`; at most five seconds in the future |
+| `temperature_c` | Finite number in [-40, 85] |
+| `humidity_rh` | Finite number in [0, 100] |
+| `eco2_ppm` | Integer in [400, 65000] |
+| `aqi` | Integer in [1, 5] |
+| `valid` | JSON boolean |
+| `source` | `wokwi` for Wokwi firmware; `local-publisher` for the C# helper |
+| `replayed` | `false` on first delivery; `true` on retry or queued redelivery |
+
+Keep integer fields as integer JSON tokens. The payload limit is 16 KiB and broker packet limit is 20 KiB. A firmware library's buffer can be smaller; test its complete-packet capacity.
+
+`valid=false` with valid structure/ranges is stored and acknowledged but cannot become latest or drive alerts. Malformed, out-of-range, retained or mismatched reports receive no stored ack.
+
+Fresh alert evidence requires valid, nonreplayed data newer than the latest valid measurement, with age at ingress at most 90 seconds. Valid older/replayed data can be stored and can advance latest if its original time is newer, but cannot drive live alert streaks. Latest never moves backward.
+
+### Stored acknowledgement, retries and the queue
+
+The server publishes this only after database commit:
+
+```json
+{
+	"device_id": "room-01",
+	"report_id": "room-01-example-boot1-000001",
+	"status": "stored",
+	"duplicate": false,
+	"stored_at": "2026-12-06T10:00:00.123456Z"
+}
+```
+
+Remove only the exact pending report ID after a matching device ack with `status=stored`. Handle duplicate/out-of-order acks. Local publish success must not remove a report.
+
+Retries preserve device ID, report ID, measurement time, values, validity and source. Only `replayed` can change. Identical stored reports receive `duplicate=true` with the original storage time. Conflicting data under the same ID receives no ack. New boot identities prevent new samples from reusing old report IDs.
+
+Keep at most 60 unique unacked reports in RAM. On overflow, drop the oldest pending report and increment the discard counter. Reboot clears the RAM queue/counter. Sample every 60 seconds independently of retries, receive processing and bounded backlog delivery. The 30-second resume target requires actual firmware verification; the helper does not establish it.
+
+### Status command and reply
+
+The backend persists a pending request, then sends:
+
+```json
+{
+	"command_id": "b23ed180-28df-4a0b-87e1-5f26705bef63",
+	"action": "status"
+}
+```
+
+Reply on the device's status topic with the actual command UUID unchanged:
+
+```json
+{
+	"device_id": "room-01",
+	"command_id": "b23ed180-28df-4a0b-87e1-5f26705bef63",
+	"state": "online",
+	"buffer_size": 0,
+	"discard_count": 0,
+	"source": "wokwi"
+}
+```
+
+Use a nonblank state of at most 96 characters, current pending `buffer_size` in [0, 60] and nonnegative `discard_count` since boot. The reply must match a known unanswered command/device and arrive less than 15 seconds after request creation. The first accepted reply cannot be overwritten. Status updates contact and its snapshot, not the latest measurement time.
+
+### Alerts and API inspection
+
+Thresholds stay on the server. There is no threshold-setting firmware command; `status` is the implemented action. Normal limits are inclusive. Two fresh breaches activate an alert and two fresh normal reports clear it. Invalid/nonfresh newly stored reports reset pending counts but preserve active alerts. Exact duplicates do not change streaks. A threshold edit resets pending counts only for changed metrics.
+
+Replayed backlog can reset pending alert streaks when interleaved with live reports. Preserve replay metadata and coordinate test expectations with roles 1/2.
+
+| HTTP endpoint | Use after login |
+|---|---|
+| `GET /api/devices` | Device list, contact time, source and offline/stale state |
+| `GET /api/devices/{id}/latest` | Latest valid reading, active alerts and last status |
+| `GET /api/devices/{id}/history` | UTC `from`/`to`, maximum seven-day range, `page>=1`, `pageSize` 1..500 |
+| `GET /api/devices/{id}/alerts` | Current alerts and bounded recent history |
+| `GET/PUT /api/devices/{id}/settings` | Read/save server-side thresholds |
+| `POST /api/devices/{id}/status` | Create request; HTTP 202 with command ID when published |
+| `GET /api/devices/{id}/status/{commandId}` | Poll pending/replied/timeout and the matched reply |
+
+APIs use operator cookie authentication. `GET /api/session` supplies a CSRF token for state-changing requests, including login/logout. Send `X-CSRF-TOKEN` and refresh it after login/logout. Use the dashboard for the first integration check. Firmware submits telemetry through MQTT, not an HTTP measurement-write endpoint.
+
+### Role 3 implementation sequence
+
+1. Start the server and verify one C# publisher report, then stop that device's publisher.
+2. Verify Wokwi gateway/account access and the broker route. A public web gateway cannot reach this local deployment.
+3. Create an ESP32-C3 project under a proposed `firmware/` directory. That directory is not implemented yet.
+4. Synchronize UTC, verify TLS, authenticate and subscribe to ack/command.
+5. Send one current `source=wokwi` report. Match its ID across serial, stored ack, database/API and dashboard.
+6. Retry the same payload. Confirm one stored row and a duplicate ack.
+7. Implement independent sampling/reconnect timers, a bounded queue and exact-ID ack handling.
+8. Add status replies and deterministic normal/high/recovery/invalid scenarios.
+9. Test disconnect/reconnect, replay, lost ack, overflow, reboot, metric boundaries and device isolation with role 5.
+10. Deliver source, pinned build configuration, `diagram.json` and `wokwi.toml` with matching board/build paths. These files remain future outputs.
+11. Record actual tests and update README/STATUS with setup changes and limitations. Keep the two-Markdown-file rule.
+
+Role 2 maintains this contract with roles 1/3. No separate unavailable project document is needed to start. Course reports/presentation material listed as pending in STATUS are future submission outputs.
