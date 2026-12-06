@@ -2,9 +2,9 @@
 
 Simulation-only indoor air quality monitoring: temperature, humidity, estimated eCO2 and ENS160 AQI (1–5). The local MQTT publisher simulates device data; Mosquitto, the ASP.NET Core backend, PostgreSQL and the browser dashboard run as real services. Physical hardware is outside scope. Wokwi firmware/gateway integration remains open.
 
-This repository contains source/configuration and exactly two Markdown documents: this guide and [STATUS.md](STATUS.md). It excludes reports, reference documents, screenshots, historical execution evidence and private credentials.
+This repository contains source/configuration and three Markdown documents: this README, [STATUS.md](STATUS.md), and [ROLE_3_IMPLEMENTATION_GUIDE.md](ROLE_3_IMPLEMENTATION_GUIDE.md). It excludes reports, reference documents, screenshots, historical execution evidence and private credentials.
 
-Use **https://github.com/Khanh170505/IOT_Group-3** as the team's only project repository. These instructions use files in this repository or private configuration generated on the receiving machine. No other project repository or unavailable document is required. The [device integration contract](#device-integration-contract) supplies the details needed by role 3; [STATUS.md](STATUS.md) lists ownership and open work.
+Use **https://github.com/Khanh170505/IOT_Group-3** as the team's only project repository. These instructions use files in this repository or private configuration generated on the receiving machine. No other project repository or unavailable document is required. The [device integration contract](#device-integration-contract) supplies the details needed by role 3; [STATUS.md](STATUS.md) lists ownership and open work. Role 3 should follow the [detailed firmware and Wokwi guide](ROLE_3_IMPLEMENTATION_GUIDE.md) for milestones, examples, tests and handoff.
 
 ## Requirements
 
@@ -270,6 +270,6 @@ APIs use operator cookie authentication. `GET /api/session` supplies a CSRF toke
 8. Add status replies and deterministic normal/high/recovery/invalid scenarios.
 9. Test disconnect/reconnect, replay, lost ack, overflow, reboot, metric boundaries and device isolation with role 5.
 10. Deliver source, pinned build configuration, `diagram.json` and `wokwi.toml` with matching board/build paths. These files remain future outputs.
-11. Record actual tests and update README/STATUS with setup changes and limitations. Keep the two-Markdown-file rule.
+11. Record actual tests and update README/STATUS with setup changes and limitations. Keep README, STATUS and the role 3 guide consistent with the accepted implementation.
 
 Role 2 maintains this contract with roles 1/3. No separate unavailable project document is needed to start. Course reports/presentation material listed as pending in STATUS are future submission outputs.
