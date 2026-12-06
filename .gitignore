@@ -40,7 +40,7 @@ evidence/
 firmware/.pio/
 firmware/include/secrets.h
 
-# This publication contains source/configuration and the three root Markdown guides.
+# This publication contains source/configuration and the five root Markdown guides.
 docs/
 contracts/
 references-*/

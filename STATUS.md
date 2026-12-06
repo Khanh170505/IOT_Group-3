@@ -2,7 +2,7 @@
 
 Updated: 06 December 2026. Scope: simulation-only Indoor Air Quality project. This code publication covers Software lead (role 1) and Database & documentation (role 4). Physical hardware implementation/demo is outside scope. This file describes implemented code and outstanding acceptance separately.
 
-The team's only project repository is **https://github.com/Khanh170505/IOT_Group-3**. Use this file, [README.md](README.md), [ROLE_3_IMPLEMENTATION_GUIDE.md](ROLE_3_IMPLEMENTATION_GUIDE.md), and the source present here. No instruction requires a previous repository or an unavailable project document. Files described as pending below are future outputs, not files that already exist.
+The team's only project repository is **https://github.com/Khanh170505/IOT_Group-3**. Use this file, [README.md](README.md), the guides for [Role 2](ROLE_2_IMPLEMENTATION_GUIDE.md), [Role 3](ROLE_3_IMPLEMENTATION_GUIDE.md) and [Role 5](ROLE_5_IMPLEMENTATION_GUIDE.md), and the source present here. No instruction requires a previous repository or an unavailable project document. Files described as pending below are future outputs, not files that already exist.
 
 ## Implemented
 
@@ -25,8 +25,9 @@ The team's only project repository is **https://github.com/Khanh170505/IOT_Group
 - SQL schema snapshot in `database/schema.sql`; English default-room-name migration.
 - Standalone setup/run/test/recovery instructions in README and this implementation/remaining-work summary.
 - The current device MQTT contract and role 3 implementation sequence in [README.md](README.md#device-integration-contract), derived from this repository's source and awaiting role 2's review.
+- Detailed role 2 and role 5 guides covering requirements/contracts/integration and independent acceptance/Postman/evidence/presentation. Their publication does not complete those roles' work.
 
-This repository contains code/configuration and three Markdown documents: README.md, STATUS.md and ROLE_3_IMPLEMENTATION_GUIDE.md. Standalone D1–D8 reports, screenshots, historical execution evidence and the final presentation package are not included. Prepare required submission items as future work. Start integration with README's contract and the existing source; no separate report is a prerequisite.
+This repository contains code/configuration and five Markdown documents: README.md, STATUS.md and ROLE_2_IMPLEMENTATION_GUIDE.md, ROLE_3_IMPLEMENTATION_GUIDE.md, ROLE_5_IMPLEMENTATION_GUIDE.md. Standalone D1–D8 reports, screenshots, historical execution evidence and the final presentation package are not included. Prepare required submission items as future work. Start integration with README's contract and the existing source; no separate project report is a prerequisite. Role 2 must obtain the official assignment/rubric before final course compliance can be assessed.
 
 ## Verification status
 
@@ -49,10 +50,10 @@ The code can be rechecked using README's commands. Wokwi firmware/gateway end-to
 | Role | Work still needed |
 |---|---|
 | 1 — Software lead | Integrate role 3 firmware against the real broker/API; resolve defects from independent tests; verify delivery/recovery behavior with the actual firmware; support external reproduction and accepted-version release |
-| 2 — Requirements and integration | Review/finalize README's device contract and HTTP behavior against the source, maintain the requirements/acceptance matrix, confirm instructor submission requirements and coordinate integration; prepare required D1/D6 reports as future outputs |
+| 2 — Requirements and integration | Follow ROLE_2_IMPLEMENTATION_GUIDE.md; review/finalize README's device contract and HTTP behavior against the source, maintain the requirements/acceptance matrix, confirm instructor submission requirements and coordinate integration; prepare required D1/D6 reports as future outputs |
 | 3 — Simulation and firmware | Follow ROLE_3_IMPLEMENTATION_GUIDE.md and README's contract to build the missing ESP32-C3/Wokwi firmware under a proposed firmware/ directory; deliver mock scenarios, diagram.json/wokwi.toml, TLS/gateway setup, UTC synchronization, queue/retry/replay/status behavior and disconnect/overflow/reboot tests; prepare required D2/D4 outputs |
 | 4 — Database and documentation | Cross-check actual firmware report IDs/timestamps/values against stored records; maintain README, STATUS and database/schema.sql after agreed changes; verify backup/restore and setup on a receiving machine; prepare required architecture/database reports and handoff material as future outputs |
-| 5 — Testing and presentation | Independently rerun acceptance/security/fault tests, prepare/run Postman, verify Wokwi end-to-end, record D7/D8 and demo/screenshots/video/slides, run 24-hour/seven-day trials with explicit source and duration, and document external reproduction |
+| 5 — Testing and presentation | Follow ROLE_5_IMPLEMENTATION_GUIDE.md; independently rerun acceptance/security/fault tests, prepare/run Postman, verify Wokwi end-to-end, record D7/D8 and demo/screenshots/video/slides, run 24-hour/seven-day trials with explicit source and duration, and document external reproduction |
 
 ## Files present and future outputs
 
@@ -63,9 +64,9 @@ The code can be rechecked using README's commands. Wokwi firmware/gateway end-to
 | MQTT/Compose configuration, initialization/start/stop scripts and SetupTool | Verified gateway entitlement and accepted firmware MQTT/TLS integration |
 | Local publisher and BufferChecks | Firmware recovery/queue/status acceptance |
 | Unit, browser and integration test source | A delivered Postman collection, official screenshots/video/slides and independent test reports |
-| README setup/operations instructions and device contract; this status; ROLE_3_IMPLEMENTATION_GUIDE.md with firmware milestones/tests/handoff | Standalone course D1–D8 reports and completed duration/reproduction evidence |
+| README setup/operations instructions and device contract; this status; detailed guides for roles 2/3/5 | Standalone course D1–D8 reports, official rubric and completed duration/reproduction evidence |
 
-D1–D8 name future course outputs: D1 requirements, D2 BOM/component choices, D3 architecture, D4 simulation/wiring, D5 database design, D6 interfaces/Postman, D7 screenshots/demo and D8 actual faults/lessons. Existing source and README supply implementation inputs; they do not mean all reports are finished. Role 2 confirms the instructor's exact required format. The role 3 implementation guide is included at the user's request. Keep these three documents consistent; course reports and generated evidence remain separate from this source publication.
+D1–D8 name future course outputs: D1 requirements, D2 BOM/component choices, D3 architecture, D4 simulation/wiring, D5 database design, D6 interfaces/Postman, D7 screenshots/demo and D8 actual faults/lessons. Existing source, README and role guides supply implementation inputs; they do not mean the reports or acceptance are finished. Role 2 confirms the instructor's exact required format. Keep all five Markdown documents consistent; course reports and generated evidence remain separate from this source publication.
 
 ## Integration and acceptance checklist
 
