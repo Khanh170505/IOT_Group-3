@@ -3,6 +3,7 @@
 Browser TLS exception is restricted to this ephemeral test context because the
 private CA is not installed system-wide. requests verifies that CA independently.
 """
+
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -18,7 +19,9 @@ from verify_integration import Device
 
 
 def main():
-    secret = json.loads((ROOT / ".secrets/credentials.json").read_text(encoding="utf-8-sig"))
+    secret = json.loads(
+        (ROOT / ".secrets/credentials.json").read_text(encoding="utf-8-sig")
+    )
     ca = ROOT / ".secrets/ca.crt"
     session = requests.Session()
     session.trust_env = False
@@ -36,7 +39,11 @@ def main():
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
-            context = browser.new_context(ignore_https_errors=True, locale="en-GB", viewport={"width": 1440, "height": 1000})
+            context = browser.new_context(
+                ignore_https_errors=True,
+                locale="en-GB",
+                viewport={"width": 1440, "height": 1000},
+            )
             page = context.new_page()
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto("https://localhost:8443", wait_until="networkidle")
@@ -49,22 +56,37 @@ def main():
             expect(page.locator("#dashboard-view")).to_be_visible()
             page.locator("#device-select").select_option("room-09")
             expect(page.locator("#value-temperature")).to_have_text("25")
-            expect(page.locator("#source-label")).to_have_text("Simulation source: Local publisher · simulation")
+            expect(page.locator("#source-label")).to_have_text(
+                "Simulation source: Local publisher · simulation"
+            )
             results.append({"name": "login_real_api_current", "status": "passed"})
 
             report = device.report(temperature_c=26.7)
             device.stored(report)
-            expect(page.locator("#value-temperature")).to_have_text("26.7", timeout=6000)
+            expect(page.locator("#value-temperature")).to_have_text(
+                "26.7", timeout=6000
+            )
             displayed_at = datetime.now(timezone.utc)
-            latest = page.evaluate("async () => (await fetch('/api/devices/room-09/latest')).json()")
+            latest = page.evaluate(
+                "async () => (await fetch('/api/devices/room-09/latest')).json()"
+            )
             assert latest["latest"]["report_id"] == report["report_id"]
-            received = datetime.fromisoformat(latest["latest"]["received_at"].replace("Z", "+00:00"))
+            received = datetime.fromisoformat(
+                latest["latest"]["received_at"].replace("Z", "+00:00")
+            )
             seconds = (displayed_at - received).total_seconds()
             assert 0 <= seconds <= 5, f"Ingress-to-display took {seconds}s"
-            results.append({"name": "ingress_to_browser_display", "status": "passed", "seconds": seconds,
-                            "report_id": report["report_id"], "received_at": received.isoformat(),
-                            "displayed_at": displayed_at.isoformat(),
-                            "clock": "Docker server and browser test run on same host clock"})
+            results.append(
+                {
+                    "name": "ingress_to_browser_display",
+                    "status": "passed",
+                    "seconds": seconds,
+                    "report_id": report["report_id"],
+                    "received_at": received.isoformat(),
+                    "displayed_at": displayed_at.isoformat(),
+                    "clock": "Docker server and browser test run on same host clock",
+                }
+            )
 
             page.locator("#history-refresh").click()
             page.locator("details summary").click()
@@ -77,24 +99,36 @@ def main():
             page.locator("#settings-save").click()
             expect(page.locator("#settings-message")).to_contain_text("Saved")
             expect(input_box).to_have_value("1600")
-            saved = page.evaluate("async () => (await fetch('/api/devices/room-09/settings')).json()")
+            saved = page.evaluate(
+                "async () => (await fetch('/api/devices/room-09/settings')).json()"
+            )
             assert saved["eco2_max"] == 1600
             input_box.fill(original)
             page.locator("#settings-save").click()
             expect(page.locator("#settings-message")).to_contain_text("Saved")
-            results.append({"name": "settings_csrf_saved_and_restored", "status": "passed"})
+            results.append(
+                {"name": "settings_csrf_saved_and_restored", "status": "passed"}
+            )
 
             page.locator("#status-button").click()
             expect(page.locator("#status-detail")).to_be_visible(timeout=15000)
             expect(page.locator("#buffer-size")).to_have_text("0 / 60 reports")
             expect(page.locator("#discard-count")).to_contain_text("0")
             results.append({"name": "status_mqtt_reply_visible", "status": "passed"})
-            page.screenshot(path=str(directory / "dashboard-desktop.png"), full_page=True)
+            page.screenshot(
+                path=str(directory / "dashboard-desktop.png"), full_page=True
+            )
             page.set_viewport_size({"width": 390, "height": 844})
-            page.screenshot(path=str(directory / "dashboard-mobile.png"), full_page=True)
-            overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+            page.screenshot(
+                path=str(directory / "dashboard-mobile.png"), full_page=True
+            )
+            overflow = page.evaluate(
+                "document.documentElement.scrollWidth > window.innerWidth"
+            )
             assert not overflow, "Dashboard overflows mobile viewport"
-            results.append({"name": "mobile_no_horizontal_overflow", "status": "passed"})
+            results.append(
+                {"name": "mobile_no_horizontal_overflow", "status": "passed"}
+            )
             page.locator("#logout-button").click()
             expect(page.locator("#login-view")).to_be_visible()
             assert not errors, f"Browser errors: {errors}"
@@ -103,9 +137,23 @@ def main():
             browser.close()
     finally:
         device.close()
-        (directory / "browser.json").write_text(json.dumps({"source": "local-publisher", "ui_language": "en", "ui_mode": "static", "locale": "en-GB", "tests": results,
-            "page_errors": errors, "browser_tls": "ephemeral test context ignores private CA; requests independently verifies strict CA",
-            "scope": "author real-browser verification, not Wokwi or independent Role5 acceptance"}, indent=2, ensure_ascii=False), encoding="utf-8")
+        (directory / "browser.json").write_text(
+            json.dumps(
+                {
+                    "source": "local-publisher",
+                    "ui_language": "en",
+                    "ui_mode": "static",
+                    "locale": "en-GB",
+                    "tests": results,
+                    "page_errors": errors,
+                    "browser_tls": "ephemeral test context ignores private CA; requests independently verifies strict CA",
+                    "scope": "author real-browser verification, not Wokwi or independent Role5 acceptance",
+                },
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
         print(f"Browser checks: {len(results)}; evidence={directory}", flush=True)
 
 

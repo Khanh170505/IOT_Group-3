@@ -5,9 +5,18 @@ public sealed class PendingReportBuffer<T>(int capacity)
 {
     private readonly object gate = new();
     private readonly LinkedList<string> order = new();
+
+    // Index list nodes so acknowledgements can remove reports without scanning the queue.
     private readonly Dictionary<string, (T Value, LinkedListNode<string> Node)> items = new();
 
-    public int Count { get { lock (gate) return items.Count; } }
+    public int Count
+    {
+        get
+        {
+            lock (gate)
+                return items.Count;
+        }
+    }
 
     public int Put(string id, T value)
     {
@@ -18,7 +27,8 @@ public sealed class PendingReportBuffer<T>(int capacity)
                 items[id] = (value, existing.Node);
                 return 0;
             }
-            if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity));
+            if (capacity <= 0)
+                throw new ArgumentOutOfRangeException(nameof(capacity));
             var discarded = 0;
             if (items.Count == capacity)
             {
@@ -36,7 +46,8 @@ public sealed class PendingReportBuffer<T>(int capacity)
     {
         lock (gate)
         {
-            if (!items.Remove(id, out var item)) return false;
+            if (!items.Remove(id, out var item))
+                return false;
             order.Remove(item.Node);
             return true;
         }
@@ -44,6 +55,7 @@ public sealed class PendingReportBuffer<T>(int capacity)
 
     public T[] Snapshot()
     {
-        lock (gate) return order.Select(id => items[id].Value).ToArray();
+        lock (gate)
+            return order.Select(id => items[id].Value).ToArray();
     }
 }

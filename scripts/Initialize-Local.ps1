@@ -22,32 +22,50 @@ if (!(Test-Path (Join-Path $secrets 'credentials.json'))) {
     # A new password would lock out a surviving database. Query the actual engine
     # before the first generation; lack of engine access is never proof of no data.
     $docker = Get-Command docker -ErrorAction SilentlyContinue
-    if (!$docker) { throw 'Cannot prove this is a fresh database: Docker CLI unavailable. Start the intended Docker engine and retry; recover .secrets from backup if it was lost.' }
+    if (!$docker) {
+        throw 'Cannot prove this is a fresh database: Docker CLI unavailable. Start the intended Docker engine and retry; recover .secrets from backup if it was lost.'
+    }
     & $docker.Source info --format '{{.ServerVersion}}' 2>$null | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot prove this is a fresh database: Docker engine unavailable. Start Docker Desktop and retry; do not recreate credentials for surviving data.' }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Cannot prove this is a fresh database: Docker engine unavailable. Start Docker Desktop and retry; do not recreate credentials for surviving data.'
+    }
     & $docker.Source volume inspect iaq-local_postgres-data --format '{{.Name}}' 2>$null | Out-Null
-    if ($LASTEXITCODE -eq 0) { throw 'PostgreSQL data volume exists but credentials.json is missing. Restore the original complete .secrets backup; refusing password rotation. Existing data was preserved.' }
+    if ($LASTEXITCODE -eq 0) {
+        throw 'PostgreSQL data volume exists but credentials.json is missing. Restore the original complete .secrets backup; refusing password rotation. Existing data was preserved.'
+    }
     $knownVolumes = @(& $docker.Source volume ls --format '{{.Name}}' 2>$null)
-    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect Docker volumes safely. Refusing credential generation until database state can be verified.' }
-    if ($knownVolumes -contains 'iaq-local_postgres-data') { throw 'PostgreSQL data volume exists but credentials.json is missing. Restore the original .secrets backup; refusing password rotation.' }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Cannot inspect Docker volumes safely. Refusing credential generation until database state can be verified.'
+    }
+    if ($knownVolumes -contains 'iaq-local_postgres-data') {
+        throw 'PostgreSQL data volume exists but credentials.json is missing. Restore the original .secrets backup; refusing password rotation.'
+    }
 }
 if ($IsWindows -or $env:OS -eq 'Windows_NT') {
     $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
     # Inheritance flags belong on the directory. Applying this recursively to
     # files can remove their inherited ACEs without adding usable file grants.
     & icacls $secrets /inheritance:r /grant:r "${identity}:(OI)(CI)F" 'SYSTEM:(OI)(CI)F' /Q | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Could not restrict .secrets file permissions.' }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Could not restrict .secrets file permissions.'
+    }
     foreach ($privateFile in Get-ChildItem -LiteralPath $secrets -File -Force) {
         & icacls $privateFile.FullName /inheritance:r /grant:r "${identity}:F" 'SYSTEM:F' /Q | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'Could not set usable private-file permissions in .secrets.' }
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Could not set usable private-file permissions in .secrets.'
+        }
     }
 } else {
     & chmod 700 $secrets
 }
 & $DotnetPath restore (Join-Path $root 'simulator/SetupTool/SetupTool.csproj') --configfile (Join-Path $root 'simulator/NuGet.Config') --ignore-failed-sources
-if ($LASTEXITCODE -ne 0) { throw 'Credential tool restore failed.' }
+if ($LASTEXITCODE -ne 0) {
+    throw 'Credential tool restore failed.'
+}
 & $DotnetPath run --no-restore --project (Join-Path $root 'simulator/SetupTool/SetupTool.csproj') -- $secrets
-if ($LASTEXITCODE -ne 0) { throw 'Credential setup failed.' }
+if ($LASTEXITCODE -ne 0) {
+    throw 'Credential setup failed.'
+}
 $requiredCertificates = @('ca.crt','ca.key','server.crt','server.key')
 $existing = @($requiredCertificates | Where-Object { Test-Path (Join-Path $secrets $_) })
 if ($existing.Count -gt 0 -and $existing.Count -lt $requiredCertificates.Count) {
@@ -74,20 +92,32 @@ IP.1 = 127.0.0.1
 '@
     $config | Set-Content (Join-Path $secrets 'openssl.cnf') -Encoding utf8
     & $OpenSslPath req -x509 -newkey rsa:3072 -sha256 -nodes -days 3650 -subj '/CN=IAQ simulation local CA' -addext 'basicConstraints=critical,CA:TRUE,pathlen:0' -addext 'keyUsage=critical,keyCertSign,cRLSign' -keyout (Join-Path $secrets 'ca.key') -out (Join-Path $secrets 'ca.crt') 2> (Join-Path $secrets 'certificate-setup.log')
-    if ($LASTEXITCODE -ne 0) { throw 'CA generation failed; see .secrets/certificate-setup.log.' }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'CA generation failed; see .secrets/certificate-setup.log.'
+    }
     & $OpenSslPath req -new -newkey rsa:3072 -sha256 -nodes -config (Join-Path $secrets 'openssl.cnf') -keyout (Join-Path $secrets 'server.key') -out (Join-Path $secrets 'server.csr') 2>> (Join-Path $secrets 'certificate-setup.log')
-    if ($LASTEXITCODE -ne 0) { throw 'Server key generation failed.' }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Server key generation failed.'
+    }
     & $OpenSslPath x509 -req -sha256 -days 365 -in (Join-Path $secrets 'server.csr') -CA (Join-Path $secrets 'ca.crt') -CAkey (Join-Path $secrets 'ca.key') -CAcreateserial -extfile (Join-Path $secrets 'openssl.cnf') -extensions server -out (Join-Path $secrets 'server.crt') 2>> (Join-Path $secrets 'certificate-setup.log')
-    if ($LASTEXITCODE -ne 0) { throw 'Certificate signing failed.' }
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Certificate signing failed.'
+    }
 }
 foreach ($hostname in @('localhost','host.wokwi.internal','mosquitto','backend')) {
     & $OpenSslPath verify -CAfile (Join-Path $secrets 'ca.crt') -verify_hostname $hostname (Join-Path $secrets 'server.crt')
-    if ($LASTEXITCODE -ne 0) { throw "Certificate verification failed for $hostname." }
+    if ($LASTEXITCODE -ne 0) {
+        throw "Certificate verification failed for $hostname."
+    }
 }
 & $OpenSslPath verify -CAfile (Join-Path $secrets 'ca.crt') -verify_ip 127.0.0.1 (Join-Path $secrets 'server.crt')
-if ($LASTEXITCODE -ne 0) { throw 'Certificate verification failed for loopback IP.' }
+if ($LASTEXITCODE -ne 0) {
+    throw 'Certificate verification failed for loopback IP.'
+}
 & $OpenSslPath x509 -checkend 604800 -noout -in (Join-Path $secrets 'server.crt') | Out-Null
-if ($LASTEXITCODE -ne 0) { throw 'Server certificate expires within seven days. Arrange explicit renewal without replacing credentials or database.' }
+if ($LASTEXITCODE -ne 0) {
+    throw 'Server certificate expires within seven days. Arrange explicit renewal without replacing credentials or database.'
+}
 if (!($IsWindows -or $env:OS -eq 'Windows_NT')) {
     Get-ChildItem $secrets -File | ForEach-Object { & chmod 600 $_.FullName }
 }
