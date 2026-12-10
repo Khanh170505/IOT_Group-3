@@ -10,7 +10,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: [CMD-SHELL, 'pg_isready -U iaq -d iaq']
+      test: [CMD-SHELL, "pg_isready -U iaq -d iaq"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -61,7 +61,17 @@ services:
       mosquitto:
         condition: service_started
     healthcheck:
-      test: [CMD, curl, --fail, --silent, --show-error, --cacert, /run/iaq/ca.crt, https://localhost:8443/healthz]
+      test:
+        [
+          CMD,
+          curl,
+          --fail,
+          --silent,
+          --show-error,
+          --cacert,
+          /run/iaq/ca.crt,
+          https://localhost:8443/healthz,
+        ]
       interval: 10s
       timeout: 5s
       start_period: 30s

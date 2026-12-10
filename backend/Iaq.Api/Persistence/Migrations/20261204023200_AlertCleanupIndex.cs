@@ -13,7 +13,8 @@ namespace Iaq.Api.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_alert_episodes_closed_at",
                 table: "alert_episodes",
-                column: "closed_at");
+                column: "closed_at"
+            );
         }
 
         /// <inheritdoc />
@@ -21,7 +22,8 @@ namespace Iaq.Api.Persistence.Migrations
         {
             migrationBuilder.DropIndex(
                 name: "IX_alert_episodes_closed_at",
-                table: "alert_episodes");
+                table: "alert_episodes"
+            );
         }
     }
 }
