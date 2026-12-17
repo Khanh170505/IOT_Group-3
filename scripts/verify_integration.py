@@ -1,6 +1,6 @@
 """Author verification over real HTTPS/MQTT services; never Wokwi acceptance.
 
-Requires requests and paho-mqtt. Run from project root after Initialize/Start-Local.
+Requires requests and paho-mqtt. Run from project root after Start-Local.ps1 -TestStack.
 Secrets stay local. Results contain only inputs without credentials and observations.
 """
 
@@ -15,12 +15,11 @@ import threading
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import paho.mqtt.client as mqtt
 import requests
 
-ROOT = Path(__file__).resolve().parents[1]
+from test_stack import COMPOSE, EVIDENCE, MQTT_PORT, SECRETS, URL, ROOT
 UTC = timezone.utc
 
 
@@ -150,26 +149,28 @@ class Device:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--url", default="https://localhost:8443")
+    parser.add_argument("--url", default=URL)
     parser.add_argument("--mqtt-host", default="localhost")
-    parser.add_argument("--mqtt-port", type=int, default=8883)
+    parser.add_argument("--mqtt-port", type=int, default=MQTT_PORT)
     parser.add_argument(
         "--faults",
         action="store_true",
         help="Stop/restart project backend; dedicated demo environment only",
     )
     args = parser.parse_args()
+    if args.faults and (args.url, args.mqtt_host, args.mqtt_port) != (URL, "localhost", MQTT_PORT):
+        parser.error("--faults requires the isolated iaq-test endpoints")
     secret = json.loads(
-        (ROOT / ".secrets/credentials.json").read_text(encoding="utf-8-sig")
+        (SECRETS / "credentials.json").read_text(encoding="utf-8-sig")
     )
-    ca = ROOT / ".secrets/ca.crt"
+    ca = SECRETS / "ca.crt"
     session = requests.Session()
     session.verify = str(ca)
     session.trust_env = False
     results = []
     devices = []
     run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    directory = ROOT / "evidence" / run_id
+    directory = EVIDENCE / run_id
     directory.mkdir(parents=True, exist_ok=True)
 
     def check(name, action):
@@ -411,7 +412,7 @@ def main():
         if args.faults:
 
             def restart_backend():
-                command = ["docker", "compose", "--env-file", ".secrets/compose.env"]
+                command = COMPOSE
                 subprocess.run(
                     command + ["stop", "backend"],
                     cwd=ROOT,

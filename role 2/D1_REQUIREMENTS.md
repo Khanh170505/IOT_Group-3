@@ -1,0 +1,99 @@
+# D1: Indoor air-quality monitor requirements
+
+Version 1.1, 17 December 2026
+
+Owner: Role 2, Requirements and integration
+
+Scope: The lecturer has accepted simulator-only delivery, as confirmed by the Software Lead.
+
+## Problem, users and benefit
+
+Teachers, office staff and facilities operators use current readings, history and alerts to assess classroom and office ventilation scenarios. The dashboard lets them compare simulated conditions over time.
+
+The system displays simulated temperature, relative humidity, equivalent carbon dioxide (eCO2) and Air Quality Index (AQI) readings. The [ENS160](https://www.sciosense.com/wp-content/uploads/2023/12/ENS160-Datasheet.pdf#page=31) calculates eCO2 from detected volatile organic compounds and hydrogen. It does not measure CO2 directly. The simulator generates example readings using the same units and AQI scale.
+
+## Scope and implementation boundary
+
+The project delivers a software-only monitoring system. An ESP32-C3 simulated in Wokwi generates readings. A separate local C# publisher supports backend testing, fault injection and workloads of up to ten device identities.
+
+The reference design uses an ESP32-C3, ENS160 and AHT21. The [design review](https://drive.google.com/file/d/1UgPjWju-W2LNa1aIY7dXN1ChjQds2u0i/view) estimates 498,000 VND per node for cost analysis only.
+
+The simulated device sends reports over authenticated MQTT with TLS to a local Eclipse Mosquitto broker. The ASP.NET Core backend stores readings in PostgreSQL and serves the browser dashboard over HTTPS. Docker Compose runs the broker, backend and database locally. The backend serves all dashboard assets locally.
+
+The same dashboard supports mobile browsers. Email alerts, automatic ventilation, audio or video collection, mobile tracking and a separate mobile application are outside scope.
+
+## Functional requirements
+
+| ID | Requirement | Acceptance coverage |
+|---|---|---|
+| FR1 | Generate simulated temperature, relative humidity, eCO2 and AQI readings every 60 seconds. | AT1 |
+| FR2 | Deliver readings with a device ID, report ID and measurement timestamp. Preserve report identity and original measurement time when retrying. | AT1, AT2, AT7 |
+| FR3 | Validate incoming reports, persist each report once and acknowledge stored reports only after database commit. | AT2, AT3, AT7 |
+| FR4 | Display latest readings, device status and measurement history. Distinguish simulated readings and stale/offline status. | AT3, AT6, AT8 |
+| FR5 | Evaluate thresholds on the backend and display active alerts on the dashboard, using the operational rules below. | AT4, AT5, AT6, AT7 |
+| FR6 | Allow an authenticated operator to change alert thresholds. Validate and persist changes and display the saved values. | AT5, AT9 |
+
+## Non-functional requirements
+
+| ID | Requirement | Acceptance coverage |
+|---|---|---|
+| NFR1 | Target dashboard display within five seconds of server receipt of a valid report. Measure from backend ingress receipt through persistence and browser display, not only from database commit or backend acceptance. | AT3 |
+| NFR2 | Buffer up to 60 unacknowledged reports per simulated device and retry with the same report ID. Apply the overflow, restart and replay rules below. | AT2, AT7 |
+| NFR3 | Authenticate MQTT clients, use verified MQTT over TLS, restrict device topics and serve the dashboard over HTTPS. | AT9 |
+| NFR4 | Support one simulated device initially and verify backend capacity with ten distinct device identities. | AT8 |
+| NFR5 | Keep measurement and alert history for seven days. Preserve current active-alert state separately from expiring history. | AT8 |
+
+## Operational rules
+
+| ID | Rule |
+|---|---|
+| OR1 | Sample and report on a fixed 60-second cycle. Preserve units: temperature in deg C, relative humidity in % RH, eCO2 in ppm and ENS160 AQI on its 1-5 scale. |
+| OR2 | Initial editable limits: temperature 18-30 deg C, humidity 30-70% RH, eCO2 upper limit 1,000 ppm and AQI upper limit 3. Display AQI 1-2 as Good, 3 as Medium and 4-5 as Poor. Values equal to a limit are normal. |
+| OR3 | Two consecutive fresh valid reports in breach activate an alert; two consecutive fresh valid normal reports clear it. Fresh reports must be valid, unreplayed, newer than the previous latest valid reading and between 90 seconds old and five seconds ahead at receipt, inclusive. Newly stored reports that fail these conditions reset pending counts and preserve active alerts. Exact duplicates leave counts unchanged. |
+| OR4 | Backend owns thresholds and alert evaluation. A valid limit change is saved and resets affected pending streaks. Existing active alerts persist until two fresh valid reports are normal under the new limits. Confirm settings via backend/dashboard; do not send threshold-setting commands to firmware. |
+| OR5 | Mark a device offline when contact is missing or at least 180 seconds old. Mark readings stale when the latest valid measurement is missing or at least 180 seconds old. Preserve active alerts. |
+| OR6 | Keep at most 60 unacknowledged reports in RAM. Drop the oldest on overflow and increment a session discard count. Restart clears the RAM queue and count, but not persisted history or saved thresholds. |
+| OR7 | A stored acknowledgement follows database commit. If an ack is lost, retry the same report identity. A stored duplicate is acknowledged without another measurement row or repeated alert transition. Firmware removes a report after its matching stored ack. |
+| OR8 | On recovery, drain buffered data at a modest rate while keeping the reporting schedule. Preserve original measurement timestamps, identify replay and prevent historical data from affecting live alert streaks or rolling latest values backwards. Delivery must resume within 30 seconds of restored broker connectivity. |
+| OR9 | Explicit device status requests use MQTT command/reply identities. Replies include device state, buffer size and session discard count. A request times out after 15 seconds without a matching reply. |
+| OR10 | Store UTC timestamps and display local time in Asia/Ho_Chi_Minh. Retain source/origin so synthetic readings cannot be presented as physical measurements. Current dashboard polling is about every two seconds; bounded history is requested separately. |
+| OR11 | Use one authenticated operator role, hashed credentials, restricted device identities/topics and externally configured secrets. Devices publish their own reports/status replies and subscribe to their own acknowledgements/commands. Default-deny unrelated topics. Browsers access the backend without broker credentials. Protect cookie-authenticated state changes against CSRF. |
+| OR12 | After setup, the local publisher and monitoring services must continue operating during internet loss while the local network, server and power remain available. Test broker and server outages separately under OR6 to OR8. |
+
+## Simulation and evidence rules
+
+Use Wokwi to verify firmware behaviour and the complete path to the dashboard. Document the gateway route and any internet dependency. Verify that the simulated device can reach the local broker before running integration tests.
+
+Use the local C# publisher for controlled inputs, fault injection and capacity tests. Publisher results cover the local software path only. Record Wokwi results separately.
+
+## Planned acceptance checks
+
+Role 5 runs the checks and records results in a separate evidence register. Role 2 verifies coverage. For each run, record the source, software revision, configuration, inputs, expected and observed results, timestamps and evidence links.
+
+| Group | Coverage | Procedure and expected evidence |
+|---|---|---|
+| AT1 Acquisition and delivery | FR1, FR2, OR1, OR10 | Run scripted normal inputs through the simulated ESP32-C3 in Wokwi. Inspect consecutive 60-second acquisition/report cycles, units, source, unique report identities and original measurement times. Save firmware/source logs and backend receipt logs. |
+| AT2 Validation and storage acknowledgements | FR2, FR3, NFR2, OR7 | Send valid, malformed and duplicate reports using agreed D6 examples. Valid data commits once; stored ack follows commit; a lost ack/retry stores no additional row; rejected input does not become a valid measurement. Save receive/commit/ack logs and database queries. |
+| AT3 Display and latency | FR3, FR4, NFR1, OR10 | Match an actual report ID/value set to committed storage and browser display. Timestamp backend ingress receipt and visible display using a common clock or documented clock correction. Verify the five-second target including ingestion/persistence; retain history/source labels and screenshots. |
+| AT4 Alert activation and recovery | FR5, OR2, OR3 | Inject normal, breach and recovery sequences for all quantities; verify two fresh valid reports for activation/clearing and correct AQI labels. Test equality at each limit, invalid readings, replay and the OR3 time boundaries. Save inputs and alert-state transitions. |
+| AT5 Settings changes | FR6, FR5, OR4 | Authenticated operator saves valid limits; invalid limits fail validation. Saved limits persist, affected pending streaks reset and active alerts clear only after two fresh normal reports under new limits. Dashboard confirms saved settings without a firmware threshold command. |
+| AT6 Status and stale data | FR4, FR5, OR5, OR9 | Issue a status request and match its reply identity. Verify timeout after 15 seconds without a matching reply. Pause measurements for 180 seconds while status replies continue and verify online but stale. Then stop all contact for 180 seconds and verify offline with active alerts preserved. Distinguish contact time from last valid measurement. Save timer/status evidence. |
+| AT7 Buffering and recovery | FR2, FR3, FR5, NFR2, OR6-OR8 | Interrupt ingestion or connectivity; fill/overflow the queue and inspect counts. Restore service, verify delivery resumes within 30 seconds, original timestamps survive replay, duplicates store once and latest/alert state does not regress. Restart the simulated firmware in Wokwi separately to check RAM/count clearing. |
+| AT8 History, retention and capacity | FR4, NFR4, NFR5, OR10 | Query bounded history and verify time display. Use the local C# publisher to run ten distinct device identities and record actual receipt/storage results. Exercise seven-day cleanup with dated fixtures while retaining active state/settings. A generator test is labelled separately from firmware coverage. |
+| AT9 Security | FR6, NFR3, OR11 | Check authenticated HTTPS/MQTT access, certificate verification, denied anonymous/unrelated-topic access, operator/API authorization and applicable CSRF protections. Review safe configuration for exposed real secrets. Record actual allowed/denied results. |
+| AT10.1 Local availability | OR12 | Disconnect internet access while keeping the local network and server running. Verify continued publication, storage and dashboard updates using the local publisher. |
+| AT10.2 Stability | Overall operation | Run continuously for at least 24 hours without manual restart. Identify the simulated source and record start and end times, interruptions and restarts. |
+| AT10.3 Seven-day trial | Overall operation | Run for at least seven days. Log daily successful and failed sends, stored reports, retries, outages, anomalies and interventions. Report delivery rate, longest uninterrupted run and intervention count. Document how retries affect the calculation. |
+| AT10.4 Handover | Reproducibility | Ask another team to rebuild and run the system using the handover materials alone. Record the outcome, blockers and any assistance required. |
+
+Dated fixtures and accelerated clocks can verify cleanup logic. Both duration checks require actual elapsed time.
+
+## Scope exclusions
+
+Physical procurement, assembly, electrical testing, sensor calibration and accuracy, installation, room coverage and physical-device endurance testing are outside acceptance scope. D2 and D4 describe the reference hardware design and simulation setup. Acceptance covers simulated firmware, communication, data processing, the dashboard and reproducible software tests.
+
+## Interface agreements and acceptance dependencies
+
+D5 documents database structure, storage constraints and retention. D6 specifies MQTT and HTTP interfaces, message formats, validation, errors, acknowledgements, retry behaviour and timing.
+
+Role 2 reviews the implemented interfaces with Roles 1 and 4 and publishes versioned D6 examples. Role 3 verifies Wokwi compatibility, including the gateway route and recovery timing. Role 5 uses the agreed examples to record acceptance results. Role 2 checks proposed requirement changes against D1 and updates the affected design documents and tests.

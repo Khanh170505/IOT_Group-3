@@ -10,21 +10,22 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from test_stack import EVIDENCE, MQTT_PORT, SECRETS, URL
 from verify_integration import Device, stamp
 
 
 def main():
     credentials = json.loads(
-        (ROOT / ".secrets/credentials.json").read_text(encoding="utf-8-sig")
+        (SECRETS / "credentials.json").read_text(encoding="utf-8-sig")
     )
     password = next(
         d["Password"] for d in credentials["Devices"] if d["Username"] == "room-03"
     )
-    device = Device("room-03", password, ROOT / ".secrets/ca.crt", "localhost", 8883)
+    device = Device("room-03", password, SECRETS / "ca.crt", "localhost", MQTT_PORT)
     time.sleep(0.2)
     device.stored(device.report())
     run = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    output = ROOT / "evidence" / run
+    output = EVIDENCE / run
     output.mkdir(parents=True, exist_ok=True)
     checks = []
     errors = []
@@ -40,7 +41,7 @@ def main():
             )
             page = context.new_page()
             page.on("pageerror", lambda error: errors.append(str(error)))
-            page.goto("https://localhost:8443", wait_until="networkidle")
+            page.goto(URL, wait_until="networkidle")
             page.locator("#username").fill(credentials["OperatorUsername"])
             page.locator("#password").fill(credentials["OperatorPassword"])
             page.locator("#login-button").click()

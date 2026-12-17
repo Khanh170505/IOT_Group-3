@@ -1,16 +1,26 @@
 # Role 3 implementation guide: ESP32-C3 firmware and Wokwi simulation
 
-Prepared on 06 December 2026. Language: English. Audience: the teammate responsible for simulation and firmware.
+Updated on 17 December 2026. Language: English. Audience: the teammate responsible for simulation and firmware.
 
 Use this guide to build the simulated device, connect it to the existing server, and hand over a reproducible firmware project. Work through the milestones in order. Each milestone states what you must demonstrate before continuing.
 
-This is an implementation guide, not a record of completed firmware tests. Firmware, Wokwi connectivity, and gateway access remain unverified until you produce the evidence below. The backend behavior described here was checked against the source in IOT_Group-3. Role 2 must review and finalize the device contract embedded in that repository's README.
+This is an implementation guide, not a record of completed firmware tests. Firmware, Wokwi connectivity, and gateway access remain unverified until you produce the evidence below. The backend behavior described here was checked against the source in IOT_Group-3. Role 2 must review and finalize the [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md).
+
+## What to do first
+
+Agree on a deployment and room ID with Role 1. Verify gateway access before building the full firmware. Send one Wokwi report, match its stored acknowledgement and ask Role 4 to locate the same report in PostgreSQL. Then implement the remaining scenarios.
+
+## What you must deliver
+
+- [ ] Reproducible Wokwi firmware, pinned build configuration and D4 diagram and pin table.
+- [ ] Reviewed [D2 reference design](role%203/D2_BILL_OF_MATERIALS.md) and a clear account of which connections D4 actually simulates.
+- [ ] First report trace and firmware retry, overflow, restart and status results for Role 5.
 
 ## 1. Start with the correct scope
 
 Implement and demonstrate a simulated ESP32-C3 device. Generate temperature, humidity, estimated eCO2, and ENS160 AQI values through a mock reading provider. Send those values through the real local MQTT broker, backend, database, and dashboard.
 
-Do not purchase or assemble hardware for this project. Physical ENS160/AHT21 drivers, calibration, electrical measurements, and real sensor accuracy tests are outside scope. If the instructor requires a BOM or wiring diagram, prepare a reference design with Role 2. Label it as unbuilt.
+Do not purchase or assemble hardware for this project. Physical ENS160/AHT21 drivers, calibration, electrical measurements, and real sensor accuracy tests are outside scope. D2 records an unbuilt reference design. The lecturer accepted simulator-only delivery.
 
 Your main data path must be:
 
@@ -34,15 +44,15 @@ Read these files before writing the transport or payload code:
 | Runnable source | [IOT_Group-3 repository](https://github.com/Khanh170505/IOT_Group-3) | Clone this repository for firmware integration |
 | Setup instructions | [README.md](https://github.com/Khanh170505/IOT_Group-3/blob/main/README.md) | Dependencies, startup, credentials, and verification commands |
 | Current work status | [STATUS.md](https://github.com/Khanh170505/IOT_Group-3/blob/main/STATUS.md) | Implemented server behavior and outstanding acceptance |
-| Implemented device contract | [Device integration contract in README](https://github.com/Khanh170505/IOT_Group-3/blob/main/README.md#device-integration-contract) | Review telemetry, ack, command/status, replay and API behavior with Role 2 |
+| Implemented device contract | [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) | Review telemetry, ack, command/status, replay and API behavior with Role 2 |
 | Scope and assignments | [Remaining work by role in STATUS](https://github.com/Khanh170505/IOT_Group-3/blob/main/STATUS.md#remaining-work-by-role) | Current ownership, firmware outputs and open acceptance |
 | Telemetry validation | `backend/Iaq.Api/Domain/Telemetry.cs` and `StrictUtcConverter.cs` | Exact field names, types, ranges, and timestamp rules |
 | Stored ack and status handling | `backend/Iaq.Api/Services/Ingestion.cs` | Duplicate comparison, freshness, and reply matching |
 | MQTT behavior | `backend/Iaq.Api/Services/MqttWorker.cs` and `infra/mosquitto/mosquitto.conf` | Routing, TLS, retained-message policy, and broker limits |
 
-Use IOT_Group-3 as the only project repository. Every required project input is in its README, STATUS or source. This guide is included at the repository root and also contains the payloads and implementation steps below. No separate contract or design file must be obtained from another repository.
+Use IOT_Group-3 as the only project repository. Every required project input is in its README, STATUS, D6 or source. This guide is included at the repository root and also contains the payloads and implementation steps below. No separate contract or design file must be obtained from another repository.
 
-The repository contains README.md, STATUS.md and guides for roles 2, 3 and 5. Read README for setup and the current contract; use STATUS to track implementation and acceptance. Coordinate interface decisions with the [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) and independent verification with the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md). Private credentials and CA files are generated locally. The proposed firmware files described later are outputs you still need to build, not missing prerequisites to download.
+The repository contains README.md, STATUS.md and guides for roles 2, 3 and 5. Read README for setup and D6 for the current contract; use STATUS to track implementation and acceptance. Coordinate interface decisions with the [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) and independent verification with the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md). Private credentials and CA files are generated locally. The proposed firmware files described later are outputs you still need to build, not missing prerequisites to download.
 
 Confirm these inputs with Role 1 before the first connection:
 
@@ -57,7 +67,7 @@ Confirm these inputs with Role 1 before the first connection:
 
 Use the previously verified Windows setup first if available. Install Git, PowerShell 7, Docker Desktop with Linux containers, the .NET SDK specified by `global.json`, and OpenSSL.
 
-Start Docker Desktop. Open PowerShell 7 and run:
+The commands in this section use the everyday deployment. For joint testing, use the isolated alternative below instead. Start Docker Desktop and open PowerShell 7.
 
 ```powershell
 git clone https://github.com/Khanh170505/IOT_Group-3.git
@@ -88,6 +98,17 @@ The Compose project is named `iaq-local`. Another checkout on the same Docker en
 
 macOS and Linux setup has not been accepted for this project. If you use either, verify dependencies, container architecture, and TLS file permissions with Role 1. The initializer applies restrictive Unix file permissions, and containers run with their own users. Do not assume the Windows-tested instructions require no adjustments.
 
+### Isolated deployment for joint testing
+
+Reserve `iaq-test` with Roles 1 and 5. From the repository root, use these commands instead of the everyday commands above. Use the assigned room in place of `room-01`. Skip the startup command if Role 1 already started this project.
+
+```powershell
+pwsh -NoProfile -File ./scripts/Start-Local.ps1 -TestStack
+dotnet run --project simulator/Iaq.Publisher -- --device room-01 --scenario normal --count 1 --port 18883 --secrets .secrets/test/credentials.json --ca .secrets/test/ca.crt
+```
+
+Check `https://localhost:18443/healthz` and sign in with `.secrets/test/ACCESS.md`. Wait for the publisher to exit before connecting firmware. Follow the [test setup](README.md#integration-and-browser-checks) for health and recovery commands.
+
 ## 4. Milestone B: verify Wokwi access and the network route
 
 Use Wokwi for VS Code with its bundled gateway if your account has the required access. Install the extension and complete its license activation flow. Check current access conditions in the [official getting-started guide](https://docs.wokwi.com/vscode/getting-started). Account entitlement has not been verified for the team.
@@ -96,12 +117,13 @@ Wokwi for VS Code provides a gateway for access to the host network. The Wokwi w
 
 Use these addresses for a server on the same machine as the gateway:
 
-| Client | Address |
-|---|---|
-| Browser on the server machine | `https://localhost:8443/` |
-| Local C# publisher | `localhost:8883` |
-| ESP32 firmware in Wokwi through the local gateway | `host.wokwi.internal:8883` |
-| Backend inside Compose | MQTT service `mosquitto:8883` |
+| Client or file | Everyday | Isolated test |
+|---|---|---|
+| Dashboard | `https://localhost:8443` | `https://localhost:18443` |
+| Host publisher | `localhost:8883` | `localhost:18883` |
+| Wokwi via gateway | `host.wokwi.internal:8883` | `host.wokwi.internal:18883` |
+| Backend inside Compose | `mosquitto:8883` | `mosquitto:8883` |
+| Private directory | `.secrets/` | `.secrets/test/` |
 
 Do not use `localhost` inside simulated firmware to mean your laptop. Do not use the Compose hostname `mosquitto` from Wokwi.
 
@@ -120,7 +142,7 @@ If the route or account access fails, record the exact failed step and return it
 
 ## 5. Configure only the assigned device credentials
 
-If you run your own server, initialization creates your own `.secrets/credentials.json` and `.secrets/ca.crt`. Use the device entry assigned to your firmware.
+If you run your own server, initialization creates `credentials.json` and `ca.crt` in the selected private directory. Use the device entry assigned to your firmware.
 
 If you use a teammate's server, request these items through a private channel:
 
@@ -129,8 +151,8 @@ If you use a teammate's server, request these items through a private channel:
 | Device ID | `room-01` |
 | MQTT username | The matching device username, normally `room-01` |
 | MQTT password | The private password for that one device |
-| Broker hostname and port | A verified route, with TLS on port `8883` |
-| CA certificate | Public `.secrets/ca.crt` from that server |
+| Broker hostname and port | A verified route, with TLS on the selected host port |
+| CA certificate | Public `ca.crt` from the selected deployment |
 
 Do not request the database password, operator password, backend MQTT password, `ca.key`, `server.key`, or the whole credentials file.
 
@@ -210,7 +232,7 @@ The current ingestion payload limit is 16 KiB. The broker also enforces a 16 KiB
 
 ## 8. Send the exact telemetry payload
 
-All eleven fields below are required. Use exact snake_case names. Extra fields, quoted numbers, wrong case, and wrong types are rejected.
+All ten fields below are required. Use exact snake_case names. Extra fields, quoted numbers, wrong case, and wrong types are rejected.
 
 ```json
 {
@@ -476,7 +498,7 @@ For each test, record the revision, setup, input/scenario, expected result, obse
 | Symptom | Check and action |
 |---|---|
 | Dashboard works, firmware cannot reach MQTT | Check the gateway route and `host.wokwi.internal`; the Public Gateway cannot access the local server |
-| DNS/TCP fails | Confirm the server and gateway run on the expected host; verify port 8883 and the host binding with Role 1 |
+| DNS/TCP fails | Confirm the server and gateway run on the expected host; verify the selected host port and the host binding with Role 1 |
 | TLS fails | Check synchronized UTC, matching server CA, hostname, certificate validity, and file access; keep certificate verification enabled |
 | MQTT rejects login | Confirm the assigned device account belongs to that server; inspect broker logs without exposing credentials |
 | Repeated connection replacement | Stop other clients using the same device account, including the local publisher |
@@ -493,7 +515,7 @@ For each test, record the revision, setup, input/scenario, expected result, obse
 
 ## 19. Prepare D2/D4 and the handoff
 
-For D2, document the selected simulated controller and the reference sensor/device choices required by the course. Clearly distinguish any unpurchased BOM. Confirm submission expectations with Role 2.
+Review the existing [D2 bill of materials](role%203/D2_BILL_OF_MATERIALS.md) with Role 2. Its purchase notes describe the reference design only. Record differences between the reference board and the Wokwi model in D4.
 
 For D4, provide the actual Wokwi diagram, toolchain configuration, and connection table. State which values are generated in firmware. If no I2C path is executed, mark that path as not simulated and explain the mock boundary. A decorative sensor image is not a tested driver.
 

@@ -1,9 +1,10 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([string]$DotnetPath, [string]$OpenSslPath)
+param([switch]$TestStack, [string]$DotnetPath, [string]$OpenSslPath)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$secrets = Join-Path $root '.secrets'
+. (Join-Path $PSScriptRoot 'LocalStack.ps1')
+$secrets = Join-Path $root $privateDir
 $env:DOTNET_CLI_HOME = Join-Path $root '.runtime/dotnet-home'
 $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
@@ -23,22 +24,22 @@ if (!(Test-Path (Join-Path $secrets 'credentials.json'))) {
     # before the first generation; lack of engine access is never proof of no data.
     $docker = Get-Command docker -ErrorAction SilentlyContinue
     if (!$docker) {
-        throw 'Cannot prove this is a fresh database: Docker CLI unavailable. Start the intended Docker engine and retry; recover .secrets from backup if it was lost.'
+        throw "Cannot prove this is a fresh database: Docker CLI unavailable. Start the intended Docker engine and retry; recover $privateDir from backup if it was lost."
     }
     & $docker.Source info --format '{{.ServerVersion}}' 2>$null | Out-Null
     if ($LASTEXITCODE -ne 0) {
         throw 'Cannot prove this is a fresh database: Docker engine unavailable. Start Docker Desktop and retry; do not recreate credentials for surviving data.'
     }
-    & $docker.Source volume inspect iaq-local_postgres-data --format '{{.Name}}' 2>$null | Out-Null
+    & $docker.Source volume inspect "${project}_postgres-data" --format '{{.Name}}' 2>$null | Out-Null
     if ($LASTEXITCODE -eq 0) {
-        throw 'PostgreSQL data volume exists but credentials.json is missing. Restore the original complete .secrets backup; refusing password rotation. Existing data was preserved.'
+        throw "PostgreSQL data volume exists but credentials.json is missing. Restore the original complete $privateDir backup; refusing password rotation. Existing data was preserved."
     }
     $knownVolumes = @(& $docker.Source volume ls --format '{{.Name}}' 2>$null)
     if ($LASTEXITCODE -ne 0) {
         throw 'Cannot inspect Docker volumes safely. Refusing credential generation until database state can be verified.'
     }
-    if ($knownVolumes -contains 'iaq-local_postgres-data') {
-        throw 'PostgreSQL data volume exists but credentials.json is missing. Restore the original .secrets backup; refusing password rotation.'
+    if ($knownVolumes -contains "${project}_postgres-data") {
+        throw "PostgreSQL data volume exists but credentials.json is missing. Restore the original $privateDir backup; refusing password rotation."
     }
 }
 if ($IsWindows -or $env:OS -eq 'Windows_NT') {
@@ -47,7 +48,7 @@ if ($IsWindows -or $env:OS -eq 'Windows_NT') {
     # files can remove their inherited ACEs without adding usable file grants.
     & icacls $secrets /inheritance:r /grant:r "${identity}:(OI)(CI)F" 'SYSTEM:(OI)(CI)F' /Q | Out-Null
     if ($LASTEXITCODE -ne 0) {
-        throw 'Could not restrict .secrets file permissions.'
+        throw "Could not restrict $privateDir file permissions."
     }
     foreach ($privateFile in Get-ChildItem -LiteralPath $secrets -File -Force) {
         & icacls $privateFile.FullName /inheritance:r /grant:r "${identity}:F" 'SYSTEM:F' /Q | Out-Null
@@ -62,14 +63,14 @@ if ($IsWindows -or $env:OS -eq 'Windows_NT') {
 if ($LASTEXITCODE -ne 0) {
     throw 'Credential tool restore failed.'
 }
-& $DotnetPath run --no-restore --project (Join-Path $root 'simulator/SetupTool/SetupTool.csproj') -- $secrets
+& $DotnetPath run --no-restore --project (Join-Path $root 'simulator/SetupTool/SetupTool.csproj') -- $secrets $httpsPort $mqttPort
 if ($LASTEXITCODE -ne 0) {
     throw 'Credential setup failed.'
 }
 $requiredCertificates = @('ca.crt','ca.key','server.crt','server.key')
 $existing = @($requiredCertificates | Where-Object { Test-Path (Join-Path $secrets $_) })
 if ($existing.Count -gt 0 -and $existing.Count -lt $requiredCertificates.Count) {
-    throw 'Partial certificate set detected. Recover .secrets from backup; refusing silent CA/key rotation.'
+    throw "Partial certificate set detected. Recover $privateDir from backup; refusing silent CA/key rotation."
 }
 if ($existing.Count -eq 0) {
     $config = @'
@@ -93,7 +94,7 @@ IP.1 = 127.0.0.1
     $config | Set-Content (Join-Path $secrets 'openssl.cnf') -Encoding utf8
     & $OpenSslPath req -x509 -newkey rsa:3072 -sha256 -nodes -days 3650 -subj '/CN=IAQ simulation local CA' -addext 'basicConstraints=critical,CA:TRUE,pathlen:0' -addext 'keyUsage=critical,keyCertSign,cRLSign' -keyout (Join-Path $secrets 'ca.key') -out (Join-Path $secrets 'ca.crt') 2> (Join-Path $secrets 'certificate-setup.log')
     if ($LASTEXITCODE -ne 0) {
-        throw 'CA generation failed; see .secrets/certificate-setup.log.'
+        throw "CA generation failed. See $privateDir/certificate-setup.log."
     }
     & $OpenSslPath req -new -newkey rsa:3072 -sha256 -nodes -config (Join-Path $secrets 'openssl.cnf') -keyout (Join-Path $secrets 'server.key') -out (Join-Path $secrets 'server.csr') 2>> (Join-Path $secrets 'certificate-setup.log')
     if ($LASTEXITCODE -ne 0) {
@@ -121,4 +122,4 @@ if ($LASTEXITCODE -ne 0) {
 if (!($IsWindows -or $env:OS -eq 'Windows_NT')) {
     Get-ChildItem $secrets -File | ForEach-Object { & chmod 600 $_.FullName }
 }
-Write-Host 'Setup verified. Credentials remain private in .secrets/ACCESS.md. Database and existing credentials were preserved.'
+Write-Host "Setup verified for $project. Credentials remain private in $privateDir/ACCESS.md."

@@ -1,8 +1,19 @@
 # Role 5 guide: independent testing and presentation
 
-Prepared on 06 December 2026. Audience: the teammate responsible for Testing and Presentation. Use English in shared test records and submission material.
+Updated on 17 December 2026. Audience: the teammate responsible for Testing and Presentation. Use English in shared test records and submission material.
 
 Use this guide to prepare acceptance cases, run the existing checks, build the Postman collection, test the actual Wokwi firmware and produce evidence, D7/D8 and the demo. This is a procedure. It does not claim that you have run or passed any test.
+
+## What to do first
+
+Reserve the isolated deployment. Read the [verification register](VERIFICATION.md) and independently repeat the source, integration, persistence, browser and timing checks in section 6. Record your revision and results separately. Start the Postman collection using [D6](role%202/D6_INTERFACE_SPECIFICATION.md) now. Add firmware evidence when Role 3 connects Wokwi.
+
+## What you must deliver
+
+- [ ] Test matrix with evidence for each D1 check, including the four adverse scenarios and both duration trials.
+- [ ] Runnable Postman collection, placeholder environment and instructions reviewed against D6.
+- [ ] D7 screenshots and demo script, D8 fault log and lessons, slides and backup video.
+- [ ] Another team's rebuild result for the package assembled with [Role 4](ROLE_4_IMPLEMENTATION_GUIDE.md).
 
 ## 1. Read the inputs that exist
 
@@ -10,7 +21,8 @@ Use [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3) as the only projec
 
 | Input | Purpose |
 |---|---|
-| [README.md](README.md) | Environment setup, commands, behavior and embedded MQTT/API contract |
+| [README.md](README.md) | Environment setup and commands |
+| [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) | MQTT and HTTP requests, responses and errors |
 | [STATUS.md](STATUS.md) | Implemented code and open acceptance |
 | [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) | Requirements/contract review and integration ownership |
 | [Role 3 guide](ROLE_3_IMPLEMENTATION_GUIDE.md) | Firmware milestones, fault controls and expected handoff |
@@ -23,7 +35,7 @@ Use [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3) as the only projec
 | [Functional browser script](tests/browser_smoke.py) | Current data, history, settings, status, display latency and mobile checks |
 | [Static UI script](tests/ui_polish_smoke.py) | Artwork/chart/responsive behavior and a browser-boundary failure fixture |
 
-Get the actual assignment/rubric and reviewed requirements matrix from Role 2. They are not supplied as completed course reports in this repository. Use proposed case IDs below while official mapping is pending. Do not invent official FR/NFR IDs.
+Use the [D1 requirements](role%202/D1_REQUIREMENTS.md) and the requirements matrix reviewed by Role 2 to map each test to its acceptance check. For the team self-assessment, use the testing criterion in [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view). Link the test plan, automated results, four adverse scenarios and trial log. Flag missing evidence.
 
 Firmware, Wokwi project files, a Postman collection and independent acceptance reports are future outputs. Do not treat them as existing files to download.
 
@@ -52,21 +64,21 @@ Run these commands from PowerShell 7, with Docker's Linux engine started and REA
 git clone https://github.com/Khanh170505/IOT_Group-3.git
 Set-Location IOT_Group-3
 git rev-parse HEAD
-pwsh -NoProfile -File ./scripts/Start-Local.ps1
+pwsh -NoProfile -File ./scripts/Start-Local.ps1 -TestStack
 python -m pip install -r tests/requirements.txt
 python -m playwright install chromium
 ```
 
-Record the commit printed by Git. Open `https://localhost:8443/`, sign in using your locally generated `.secrets/ACCESS.md`, and check the services:
+Record the commit printed by Git. Open `https://localhost:18443/`, sign in using your locally generated `.secrets/test/ACCESS.md`, and check the services:
 
 ```powershell
-docker compose --env-file .secrets/compose.env ps
-docker compose --env-file .secrets/compose.env logs --tail 50 backend mosquitto postgres
+docker compose -p iaq-test -f compose.yaml -f compose.test.yaml --env-file .secrets/test/compose.env ps
+docker compose -p iaq-test -f compose.yaml -f compose.test.yaml --env-file .secrets/test/compose.env logs --tail 50 backend mosquitto postgres
 ```
 
 Generate your own credentials for your own deployment. Do not copy a teammate's entire secret directory. If using a shared deployment, agree the test window and access with its owner first.
 
-The Compose project uses fixed ports and named volumes under `iaq-local`. A second checkout on the same Docker engine is not an isolated database. Do not delete volumes to obtain a clean test. Ask Roles 1/4 to provide a dedicated test deployment or a documented backup/reset procedure.
+Use the [isolated test project](README.md#integration-and-browser-checks) for all service checks. Its MQTT port is 18883. Use the CA and device credentials under `.secrets/test/`. A second checkout shares the same test project on the same engine. Reserve it before testing. Follow the [recovery steps](README.md#disruptive-checks) after an interruption.
 
 Windows is the verified setup baseline. Mark Mac/Linux reproduction open until that environment actually runs, including container architecture and mounted TLS-file permissions.
 
@@ -98,7 +110,7 @@ Record the following without secret values:
 
 Use read-only queries with Role 4 when database confirmation is needed. Keep database dumps and private configuration outside public evidence. Do not run resolved `docker compose config` or full environment inspection into shared logs.
 
-Create a local directory such as `evidence/<run-id>/`. It is ignored by Git. This is a proposed output location you create during execution, not a shipped evidence folder.
+Create a local directory such as `evidence/iaq-test/<run-id>/`. It is ignored by Git. This is a proposed output location you create during execution, not a shipped evidence folder.
 
 ## 6. Run the existing checks in phases
 
@@ -120,7 +132,7 @@ The initial source publication observed 24 passing unit tests. Verify the curren
 python scripts/verify_integration.py
 ```
 
-Read the printed `Evidence:` path and its `integration.json`. Check the process exit code, each group, failed count, tested inputs and report IDs. The script supports `--url`, `--mqtt-host` and `--mqtt-port`; alternate endpoints still need matching credentials, CA and routing. Other current scripts assume the local deployment.
+Read the printed evidence path and its `integration.json`. Check the exit code, each group, tested inputs and report IDs. Normal integration checks allow `--url`, `--mqtt-host` and `--mqtt-port` overrides with the test credentials and CA. Fault checks require the local `iaq-test` endpoints.
 
 ### Phase C: disruptive fault and persistence checks
 
@@ -164,7 +176,7 @@ Use these variables:
 
 | Variable | Value or handling |
 |---|---|
-| `base_url` | `https://localhost:8443`, consistently using localhost |
+| `base_url` | `https://localhost:18443`, consistently using localhost |
 | `device_id` | Reserved test identity, such as room-09 |
 | `username`, `password` | Set privately from your own ACCESS.md; never save real values in a public export |
 | `csrf_token` | Extract from the current session response; clear before export |
@@ -268,38 +280,51 @@ Before exporting, remove actual username/password values where private, tokens, 
 
 ## 8. Create a requirement-linked test matrix
 
-The IDs below are local test IDs. Role 2 maps them to actual requirements. Start each as not run. Use valid preconditions so one failed guard does not hide the behavior under test.
+The IDs below are local test IDs. Review the D1 mapping with Role 2. AT numbers refer to [D1 acceptance checks](role%202/D1_REQUIREMENTS.md#planned-acceptance-checks). Start each as not run. Use valid preconditions so one failed guard does not hide the behavior under test.
 
-| ID | Case | Required observation |
-|---|---|---|
-| R5-01 | Fresh environment/startup | Local credentials, migrations, seeded identities and healthy services |
-| R5-02 | Login/logout/protected GET | Correct cookie/session state and denial after logout |
-| R5-03 | CSRF | Complete valid mutation rejected without token, unchanged state |
-| R5-04 | Wrong credentials/rate limit | Expected 401/429 under recorded valid-CSRF conditions |
-| R5-05 | New report end-to-end | Same device/report/values/times/source across sender, ack, DB and UI |
-| R5-06 | Duplicate retry | One measurement row, duplicate ack, unchanged live streak |
-| R5-07 | Conflicting retry | Original row unchanged, no ack for altered immutable content |
-| R5-08 | Strict payload/UTC/types | Missing/extra/case/quoted-number/local-time/future-skew cases rejected |
-| R5-09 | valid=false | Row/ack but no latest replacement or live transition |
-| R5-10 | Replay/latest | Original times preserved, no latest rollback or live streak advancement |
-| R5-11 | Per-metric boundaries | Exactly-on limits normal; just-outside breaches |
-| R5-12 | Alert activation/recovery | Two fresh high then two fresh normal for each metric |
-| R5-13 | Threshold edit | Persisted result, affected pending reset, active preserved until normal recovery |
-| R5-14 | History | UTC half-open range, <=7 days, pagination bounds and stable order |
-| R5-15 | Status | Actual UUID/device match, first reply preserved, timeout/unknown behavior |
-| R5-16 | Offline/stale | Separate real contact and valid-measurement age around 180 seconds |
-| R5-17 | Commit/ack fault | No stored ack during failed commit; retry after recovery stored once |
-| R5-18 | Firmware queue | At most 60 unique pending, oldest drop, discard count, exact-ID removal |
-| R5-19 | Firmware reboot | Volatile queue/counter reset and new noncolliding report IDs |
-| R5-20 | Recovery target | Resumption measured from actual broker availability against 30 seconds |
-| R5-21 | Ten identities | Data/settings isolation without same-account client collisions |
-| R5-22 | MQTT ACL/TLS/retain | Wrong account/CA/hostname and cross-topic/retained publications rejected |
-| R5-23 | Retention | Expired fixtures removed; latest/active/settings preserved |
-| R5-24 | UI/chart/mobile | Correct labels/units/source, keyboard/touch inspection and no page overflow |
-| R5-25 | Display latency | Matching report ID, measured ingress-to-visible interval and clock method |
-| R5-26 | Long runs/reproduction | Actual source, duration, outages/interventions and receiving-machine result |
+| ID | D1 check | Case | Required observation |
+|---|---|---|---|
+| R5-01 | AT10.4 | Fresh environment/startup | Local credentials, migrations, seeded identities and healthy services |
+| R5-02 | AT9 | Login/logout/protected GET | Correct cookie/session state and denial after logout |
+| R5-03 | AT9 | CSRF | Complete valid mutation rejected without token, unchanged state |
+| R5-04 | AT9 | Wrong credentials/rate limit | Expected 401/429 under recorded valid-CSRF conditions |
+| R5-05 | AT1, AT2, AT3 | New report end-to-end | Same device/report/values/times/source across sender, ack, DB and UI |
+| R5-06 | AT2, AT7 | Duplicate retry | One measurement row, duplicate ack, unchanged live streak |
+| R5-07 | AT2 | Conflicting retry | Original row unchanged, no ack for altered immutable content |
+| R5-08 | AT2 | Strict payload/UTC/types | Missing/extra/case/quoted-number/local-time/future-skew cases rejected |
+| R5-09 | AT2, AT4 | valid=false | Row/ack but no latest replacement or live transition |
+| R5-10 | AT4, AT7 | Replay/latest | Original times preserved, no latest rollback or live streak advancement |
+| R5-11 | AT4 | Per-metric boundaries | Exactly-on limits normal; just-outside breaches |
+| R5-12 | AT4 | Alert activation/recovery | Two fresh high then two fresh normal for each metric |
+| R5-13 | AT5 | Threshold edit | Persisted result, affected pending reset, active preserved until normal recovery |
+| R5-14 | AT8 | History | UTC half-open range, <=7 days, pagination bounds and stable order |
+| R5-15 | AT6 | Status | Actual UUID/device match, first reply preserved, timeout/unknown behavior |
+| R5-16 | AT6 | Offline/stale | Separate real contact and valid-measurement age around 180 seconds |
+| R5-17 | AT2, AT7 | Commit/ack fault | No stored ack during failed commit; retry after recovery stored once |
+| R5-18 | AT7 | Firmware queue | At most 60 unique pending, oldest drop, discard count, exact-ID removal |
+| R5-19 | AT7 | Firmware reboot | Volatile queue/counter reset and new noncolliding report IDs |
+| R5-20 | AT7 | Recovery target | Resumption measured from actual broker availability against 30 seconds |
+| R5-21 | AT8 | Ten identities | Data/settings isolation without same-account client collisions |
+| R5-22 | AT9 | MQTT ACL/TLS/retain | Wrong account/CA/hostname and cross-topic/retained publications rejected |
+| R5-23 | AT8 | Retention | Expired fixtures removed; latest/active/settings preserved |
+| R5-24 | AT3 | UI/chart/mobile | Correct labels/units/source, keyboard/touch inspection and no page overflow |
+| R5-25 | AT3 | Display latency | Matching report ID, measured ingress-to-visible interval and clock method |
+| R5-26 | AT10.2 to AT10.4 | Long runs/reproduction | Separate records for stability, trial and external rebuild |
+| R5-27 | AT10.1 | Internet loss | Local publisher and services continue with the local network and power intact |
+| R5-28 | AT8 | Simultaneous load | Ten distinct clients publish together. Reconcile unique IDs, acknowledgements, database rows and failures |
 
 Store input, expected outcome, observed outcome, timestamp, revision, owner and evidence for every case. A passed subset does not close the full matrix.
+
+### Four adverse scenarios
+
+Reserve an isolated window away from duration trials. Capture a healthy baseline, fault start and end, recovery time and final state for each case. Repeat applicable checks on the integrated version. Keep the generator and firmware results separate.
+
+| Scenario | Procedure and evidence |
+|---|---|
+| Device network loss, R5-18 and R5-20 | Interrupt the simulated device link mid-run. Record queue growth, restore connectivity and time the first delivery from broker availability. Check the 30-second target, replay timestamps and unique rows. Separately run R5-27 by disconnecting internet access only. |
+| Server restart, R5-17 | Run the section 6 fault checks. With firmware connected, coordinate a backend restart with Role 1. Match a pending report before and after recovery and verify exactly one committed row. |
+| Malformed input, R5-08 | Send a new report with one required field missing. Verify no stored acknowledgement or row for that ID. Send a valid control afterwards and verify storage. |
+| Load spike, R5-28 | Reserve all ten identities and stop competing clients. Connect one client per identity before a common release time. Publish one unique report per client together. Record actual send times, receipt times, retries, missing IDs and duplicates. The sequential R5-21 check cannot establish simultaneous load. |
 
 ## 9. Test metrics and live alert transitions
 
@@ -360,7 +385,7 @@ Agree start/finish criteria, devices/source and interruption policy with Role 2 
 
 ```powershell
 New-Item -ItemType Directory -Force evidence | Out-Null
-dotnet run --project simulator/Iaq.Publisher -- --device room-01 --scenario normal --output evidence/duration-publisher.jsonl
+dotnet run --project simulator/Iaq.Publisher -- --device room-01 --scenario normal --port 18883 --secrets .secrets/test/credentials.json --ca .secrets/test/ca.crt --output evidence/duration-publisher.jsonl
 ```
 
 Create the output directory before starting the publisher; its log writer does not create parent directories. Use the normal 60-second cadence and keep the process running for the actual intended duration. Coordinate the identity and avoid disruptive suites during the trial.
@@ -370,6 +395,14 @@ Record actual uptime, restart/pause periods, unique reports created/stored/acked
 For Wokwi, verify gateway/runtime/account availability first. Record simulator pauses and time-synchronization dependence. Do not count paused simulation as verified continuous operation. WAN loss, local broker loss and simulator execution failure are different tests.
 
 If a trial stops early, publish the actual duration and cause. An accelerated interval or old timestamp fixture does not satisfy the real duration target.
+
+### AT10.2: 24-hour stability
+
+Record the revision, source and UTC start. Keep the device running at normal cadence for 24 continuous hours without manual restart. Log gaps, restarts and final uptime. If interrupted, retain the partial record and start a new qualifying interval.
+
+### AT10.3: seven-day trial
+
+Run for at least seven actual days. Each day record successful and failed sends, outages and their duration, anomalies and interventions. Match unique device/report pairs to committed rows before cleanup. Report delivery rate as committed unique reports divided by unique reports sent, with retries counted separately. Report the longest uninterrupted run and total manual interventions. Attach the daily log even when no incidents occurred.
 
 ## 13. Use evidence records that another teammate can audit
 
@@ -443,7 +476,7 @@ Build slides around the problem/scope, architecture, role contributions, live da
 
 ## 16. Verify reproduction and final handoff
 
-Ask a different teammate/group to follow README using its own local credentials/certificates. Record the OS/architecture, missing instructions, exact failure and correction. A successful Windows setup does not certify Mac/Linux.
+For AT10.4, give another team in the class the complete handover package. Ask them to rebuild and run it using only those materials and their own credentials. Log any help requested. If assistance is needed, correct the package and repeat the unaided test. A teammate walkthrough is a rehearsal. Record the OS/architecture, missing instructions, exact failure and correction. A successful Windows setup does not certify Mac/Linux.
 
 Hand over the following new outputs to Roles 2/4:
 
@@ -459,7 +492,7 @@ Course-format D7/D8 and presentation assets are future submission outputs. These
 
 ## 17. Completion checklist
 
-- [ ] The official requirements/rubric or its absence is recorded with Role 2.
+- [ ] Role 2 received the testing evidence and outstanding gaps for the team self-assessment.
 - [ ] A dedicated deployment, device allocation and test window are agreed.
 - [ ] The baseline, tested commit, tester, source and environment are recorded.
 - [ ] Current unit/buffer/build checks have actual exit codes and results.
@@ -472,10 +505,11 @@ Course-format D7/D8 and presentation assets are future submission outputs. These
 - [ ] Queue/reboot/recovery/status behavior is independently checked on firmware.
 - [ ] Display/offline/recovery timing uses stated clocks and actual elapsed measurements.
 - [ ] Retention fixtures are not described as duration trials.
-- [ ] Actual 24-hour/seven-day results are recorded, or remain open with their achieved duration.
+- [ ] Each adverse scenario has its own inputs, observations and recovery evidence.
+- [ ] The 24-hour run and seven-day trial have separate records. Incomplete runs remain open.
 - [ ] Failed cases have owners, reproduction steps and recorded retests.
 - [ ] D7/D8, slides and backup video describe the accepted source/revision accurately.
-- [ ] External reproduction has an observed environment-specific result.
+- [ ] Another team completed an unaided rebuild and recorded the environment and outcome.
 - [ ] Final coverage preserves all blocked, failed and unrun conditions.
 
 ## Tool references

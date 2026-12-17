@@ -1,0 +1,18 @@
+name: iaq-test
+services:
+  mosquitto:
+    ports: !override
+      - 127.0.0.1:18883:8883
+    volumes:
+      - ./.secrets/test/ca.crt:/run/iaq/ca.crt:ro
+      - ./.secrets/test/server.crt:/run/iaq/server.crt:ro
+      - ./.secrets/test/server.key:/run/iaq/server.key:ro
+      - ./.secrets/test/mosquitto.passwd:/run/iaq/mosquitto.passwd:ro
+      - ./.secrets/test/mosquitto.acl:/run/iaq/mosquitto.acl:ro
+  backend:
+    ports: !override
+      - 127.0.0.1:18443:8443
+    volumes:
+      - ./.secrets/test/ca.crt:/run/iaq/ca.crt:ro
+      - ./.secrets/test/server.crt:/run/iaq/server.crt:ro
+      - ./.secrets/test/server.key:/run/iaq/server.key:ro
