@@ -2,7 +2,6 @@
 
 import json
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 import ssl
 import subprocess
 import time
@@ -12,8 +11,7 @@ import paho.mqtt.client as mqtt
 import requests
 from verify_integration import Device, eventually, stamp
 
-ROOT = Path(__file__).resolve().parents[1]
-COMPOSE = ["docker", "compose", "--env-file", ".secrets/compose.env"]
+from test_stack import COMPOSE, EVIDENCE, MQTT_PORT, SECRETS, URL, ROOT
 
 
 def compose(*arguments):
@@ -47,19 +45,19 @@ def sql(query):
 
 def main():
     secret = json.loads(
-        (ROOT / ".secrets/credentials.json").read_text(encoding="utf-8-sig")
+        (SECRETS / "credentials.json").read_text(encoding="utf-8-sig")
     )
     passwords = {d["Username"]: d["Password"] for d in secret["Devices"]}
     session = requests.Session()
     session.trust_env = False
-    session.verify = str(ROOT / ".secrets/ca.crt")
-    base = "https://localhost:8443"
+    session.verify = str(SECRETS / "ca.crt")
+    base = URL
     tests = []
     run = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    directory = ROOT / "evidence" / run
+    directory = EVIDENCE / run
     directory.mkdir(parents=True, exist_ok=True)
     device = Device(
-        "room-06", passwords["room-06"], ROOT / ".secrets/ca.crt", "localhost", 8883
+        "room-06", passwords["room-06"], SECRETS / "ca.crt", "localhost", MQTT_PORT
     )
     retained = None
 
@@ -198,7 +196,7 @@ def main():
         )
 
         retained = Device(
-            "room-10", passwords["room-10"], ROOT / ".secrets/ca.crt", "localhost", 8883
+            "room-10", passwords["room-10"], SECRETS / "ca.crt", "localhost", MQTT_PORT
         )
         retained_report = retained.report()
         try:

@@ -15,24 +15,25 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from test_stack import EVIDENCE, MQTT_PORT, SECRETS, URL
 from verify_integration import Device
 
 
 def main():
     secret = json.loads(
-        (ROOT / ".secrets/credentials.json").read_text(encoding="utf-8-sig")
+        (SECRETS / "credentials.json").read_text(encoding="utf-8-sig")
     )
-    ca = ROOT / ".secrets/ca.crt"
+    ca = SECRETS / "ca.crt"
     session = requests.Session()
     session.trust_env = False
-    health = session.get("https://localhost:8443/healthz", verify=str(ca), timeout=10)
+    health = session.get(URL + "/healthz", verify=str(ca), timeout=10)
     health.raise_for_status()
     credentials = {x["Username"]: x["Password"] for x in secret["Devices"]}
-    device = Device("room-09", credentials["room-09"], ca, "localhost", 8883)
+    device = Device("room-09", credentials["room-09"], ca, "localhost", MQTT_PORT)
     time.sleep(0.2)
     device.stored(device.report())
     run = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    directory = ROOT / "evidence" / run
+    directory = EVIDENCE / run
     directory.mkdir(parents=True, exist_ok=True)
     errors = []
     results = []
@@ -46,7 +47,7 @@ def main():
             )
             page = context.new_page()
             page.on("pageerror", lambda error: errors.append(str(error)))
-            page.goto("https://localhost:8443", wait_until="networkidle")
+            page.goto(URL, wait_until="networkidle")
             expect(page.locator("html")).to_have_attribute("lang", "en")
             expect(page).to_have_title("Airspace · IAQ simulation")
             expect(page.locator("#login-button")).to_be_enabled()

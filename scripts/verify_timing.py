@@ -2,24 +2,23 @@
 
 import json
 from datetime import datetime, timezone
-from pathlib import Path
 import time
 
 import requests
 from verify_integration import Device
 
-ROOT = Path(__file__).resolve().parents[1]
+from test_stack import EVIDENCE, MQTT_PORT, SECRETS, URL
 
 
 def main():
     secret = json.loads(
-        (ROOT / ".secrets/credentials.json").read_text(encoding="utf-8-sig")
+        (SECRETS / "credentials.json").read_text(encoding="utf-8-sig")
     )
     passwords = {d["Username"]: d["Password"] for d in secret["Devices"]}
     session = requests.Session()
     session.trust_env = False
-    session.verify = str(ROOT / ".secrets/ca.crt")
-    base = "https://localhost:8443"
+    session.verify = str(SECRETS / "ca.crt")
+    base = URL
     prefix = "/api/devices/room-08"
 
     def get(path):
@@ -39,7 +38,7 @@ def main():
     )
     response.raise_for_status()
     device = Device(
-        "room-08", passwords["room-08"], ROOT / ".secrets/ca.crt", "localhost", 8883
+        "room-08", passwords["room-08"], SECRETS / "ca.crt", "localhost", MQTT_PORT
     )
     time.sleep(0.2)
     for _ in range(2):
@@ -76,7 +75,7 @@ def main():
             print(f"Wall clock check running: {elapsed:.1f}s", flush=True)
         time.sleep(1)
     directory = (
-        ROOT / "evidence" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        EVIDENCE / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     )
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "timing.json").write_text(

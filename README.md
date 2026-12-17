@@ -99,19 +99,51 @@ dotnet test tests/Iaq.Tests/Iaq.Tests.csproj
 dotnet run --project simulator/BufferChecks/BufferChecks.csproj
 ```
 
-Optional Python/browser checks require the initialized running stack and modify test data/thresholds. Use a dedicated demo environment and run these commands sequentially:
+### Integration and browser checks
+
+The Python checks use a separate Docker Compose project. Run them sequentially from the repository root. They write measurements and change settings. Use Docker Compose 2.24.4 or later for the test override.
+
+| Deployment | Project | HTTPS | MQTT over TLS | Credentials and certificates |
+|---|---|---|---|---|
+| Everyday use | `iaq-local` | 8443 | 8883 | `.secrets/` |
+| Verification | `iaq-test` | 18443 | 18883 | `.secrets/test/` |
+
+Each project has its own database, broker storage, encryption keys and network. A second checkout on the same Docker engine still shares these project names. Check the engine and existing projects first. If another checkout owns `iaq-test`, use its original workspace or a separate engine.
 
 ```powershell
+docker context show
+docker compose ls -a
+pwsh -NoProfile -File ./tests/Verify-StackIsolation.ps1
+pwsh -NoProfile -File ./scripts/Start-Local.ps1 -TestStack
+python -c "import ssl, urllib.request as u; print(u.urlopen('https://localhost:18443/healthz', context=ssl.create_default_context(cafile='.secrets/test/ca.crt'), timeout=10).read().decode())"
 python -m pip install -r tests/requirements.txt
 python -m playwright install chromium
 python scripts/verify_integration.py
-python scripts/verify_persistence.py
 python tests/browser_smoke.py
 python tests/ui_polish_smoke.py
 python scripts/verify_timing.py
 ```
 
-Persistence checks restart backend/database services; integration with `--faults` also interrupts services. Timing verification waits approximately three real minutes. Each run writes its own ignored `evidence/` output. New runs are necessary for independent acceptance; the repository does not include past execution evidence.
+The timing check needs about three uninterrupted minutes. Results go under `evidence/iaq-test/`. See the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md#4-reserve-devices-and-services) for device assignments.
+
+### Disruptive checks
+
+Reserve the test project first. These commands interrupt the backend and PostgreSQL and insert aged records to exercise cleanup. Never run them during a demonstration or duration trial on that project. Preserve any data you need before testing.
+
+```powershell
+python scripts/verify_integration.py --faults
+python scripts/verify_persistence.py
+```
+
+If a check stops unexpectedly, restart the test services and confirm health before continuing. Stop the test project when finished. Stopping preserves its volumes.
+
+```powershell
+pwsh -NoProfile -File ./scripts/Start-Local.ps1 -TestStack -SkipBuild
+python -c "import ssl, urllib.request as u; print(u.urlopen('https://localhost:18443/healthz', context=ssl.create_default_context(cafile='.secrets/test/ca.crt'), timeout=10).read().decode())"
+pwsh -NoProfile -File ./scripts/Stop-Local.ps1 -TestStack
+```
+
+Omitting `-TestStack` targets the everyday project. Keep each database backup with its matching private directory in protected storage. If credentials are lost, restore the matching files before startup. Never copy everyday credentials into the test directory or use `down -v` to troubleshoot.
 
 ## 5. Stop, restart and troubleshoot
 
