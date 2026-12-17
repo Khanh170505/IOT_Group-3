@@ -3,8 +3,10 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 
-if (args.Length != 1)
-    throw new ArgumentException("Usage: SetupTool <absolute-secrets-directory>");
+if (args.Length is not (1 or 3))
+    throw new ArgumentException("Usage: SetupTool <absolute-secrets-directory> [https-port mqtt-port]");
+var httpsPort = args.Length == 3 ? ushort.Parse(args[1]) : 8443;
+var mqttPort = args.Length == 3 ? ushort.Parse(args[2]) : 8883;
 var directory = Path.GetFullPath(args[0]);
 Directory.CreateDirectory(directory);
 var source = Path.Combine(directory, "credentials.json");
@@ -82,13 +84,13 @@ File.WriteAllText(
     $"""
 # Local access — SECRET, do not share or commit
 
-Dashboard: https://localhost:8443
+Dashboard: https://localhost:{httpsPort}
 Username: {credentials.OperatorUsername}
 Password: {credentials.OperatorPassword}
 
 Trust only the generated `ca.crt` after confirming this workspace owns it. Browser trust installation is manual; do not bypass certificate validation.
 
-MQTT TLS: localhost:8883 (Wokwi gateway: host.wokwi.internal:8883).
+MQTT TLS: localhost:{mqttPort} (Wokwi gateway: host.wokwi.internal:{mqttPort}).
 Individual MQTT and database credentials are in `credentials.json`; keep that file private.
 Never paste `compose.env`, `credentials.json`, this guide, private keys or full `docker compose config` output into logs.
 Do not delete PostgreSQL volumes or rotate these passwords on rerun. Back up this whole directory securely along with PostgreSQL backups.
@@ -96,7 +98,7 @@ Do not delete PostgreSQL volumes or rotate these passwords on rerun. Back up thi
     new UTF8Encoding(false)
 );
 Console.WriteLine(
-    "Local credential configuration ready; see .secrets/ACCESS.md (values are not printed)."
+    "Local credentials ready. See ACCESS.md in the selected private directory."
 );
 
 static string RandomPassword() =>

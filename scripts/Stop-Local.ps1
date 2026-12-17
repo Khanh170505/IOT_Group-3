@@ -1,11 +1,12 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param()
+param([switch]$TestStack)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'LocalStack.ps1')
 Push-Location $root
 try {
-    & docker compose --env-file .secrets/compose.env stop
+    & docker @compose stop
     if ($LASTEXITCODE -ne 0) {
         throw 'Compose stop failed.'
     }
