@@ -101,11 +101,11 @@ Private credentials, CA/server certificates and keys live in the ignored `.secre
 
 Topics are `iaq/v1/{device_id}/telemetry`, `/ack`, `/command` and `/status`. A device publishes telemetry/status and subscribes to ack/command. The backend has the inverse permissions. The broker uses the authenticated username as the effective client ID, so a helper and firmware must not share the same device account concurrently.
 
-Wire JSON uses exact snake_case names, required fields, strict numeric types and explicit UTC timestamps. Telemetry has eleven fields: device_id, report_id, measured_at, temperature_c, humidity_rh, eco2_ppm, aqi, valid, source and replayed. Payloads are limited to 16 KiB; broker packets to 20 KiB. Firmware must also respect its library's buffer.
+Wire JSON uses exact snake_case names, required fields, strict numeric types and explicit UTC timestamps. Telemetry has ten fields: device_id, report_id, measured_at, temperature_c, humidity_rh, eco2_ppm, aqi, valid, source and replayed. Payloads are limited to 16 KiB; broker packets to 20 KiB. Firmware must also respect its library's buffer.
 
 Backend publications use QoS 1. Role 3 must document its library's actual QoS support. All publications use retain=false; the broker rejects retained publishing. The application stored acknowledgement confirms commit independently of MQTT broker acknowledgements.
 
-The current contract and examples are in [README](../README.md#device-integration-contract). Role 2 must review/finalize them with the owners.
+The current contract and examples are in [D6 interface specification](../role%202/D6_INTERFACE_SPECIFICATION.md). Role 2 must review/finalize them with the owners.
 
 ### HTTPS operator interface
 
@@ -201,7 +201,7 @@ The C# helper attempts reconnection within its measurement loop. It does not est
 
 ## 13. Operation and verification boundaries
 
-Use [README](../README.md) for startup, stop, dependencies and the full contract. Startup initializes private configuration, starts Compose, applies EF migrations and seeds ten identities. Stopping preserves volumes. First setup can need Internet for tools, packages, images and Wokwi/time synchronization.
+Use [README](../README.md) for startup, shutdown and dependencies. Startup initializes private configuration, starts Compose, applies EF migrations and seeds ten identities. Stopping preserves volumes. First setup can need Internet for tools, packages, images and Wokwi/time synchronization.
 
 Existing unit, integration, persistence, timing and browser scripts are available. Roles 2/5 map them to requirements and record actual results. Do not run shared-service tests concurrently. The role guides explain fault scope and source limits:
 
