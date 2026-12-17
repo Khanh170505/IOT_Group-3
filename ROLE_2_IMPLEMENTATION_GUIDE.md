@@ -1,8 +1,18 @@
 # Role 2 guide: requirements, contracts and integration
 
-Prepared on 06 December 2026. Audience: the teammate responsible for Requirements and Integration. Use English for shared project documents.
+Updated on 17 December 2026. Audience: the teammate responsible for Requirements and Integration. Use English for shared project documents.
 
 Use this guide to agree what the team must deliver, check the implemented interfaces, organize integration and prepare the requirements/contract outputs. This guide assigns work. It does not mark requirements as approved or tests as passed.
+
+## What to do first
+
+Compare [D1](role%202/D1_REQUIREMENTS.md) with [D6](role%202/D6_INTERFACE_SPECIFICATION.md). Review the [local results](VERIFICATION.md) with Role 5 and assign each missing check. Arrange the first Wokwi report with Roles 1 and 3.
+
+## What you must deliver
+
+- [ ] Reviewed D1 and D6 with agreed changes and version history.
+- [ ] A matrix linking each requirement to a test, owner, outcome and evidence.
+- [ ] Integration decisions, open issues and the team self-assessment for the submission revision.
 
 ## 1. Use the current repository as your project input
 
@@ -10,7 +20,8 @@ The team's only project repository is [IOT_Group-3](https://github.com/Khanh1705
 
 | File | Use |
 |---|---|
-| [README.md](README.md) | Setup, server operation and the implemented device contract |
+| [README.md](README.md) | Setup and server operation |
+| [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) | MQTT and HTTP contract |
 | [STATUS.md](STATUS.md) | Existing implementation, owners and open acceptance |
 | [Role 3 guide](ROLE_3_IMPLEMENTATION_GUIDE.md) | Firmware/Wokwi responsibilities, message examples and handoff |
 | [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md) | Independent tests, Postman, evidence and demo preparation |
@@ -40,7 +51,7 @@ Ask the relevant owner for a reproducible result. A teammate's statement that co
 
 ## 3. Milestone A: establish the scope
 
-Write and obtain team agreement on these scope statements:
+The Software Lead confirmed lecturer approval of simulator-only delivery. Apply these boundaries:
 
 - The delivered device is simulated. Physical purchase, assembly and real-hardware demonstrations are outside scope.
 - Temperature, humidity, estimated eCO2 and ENS160 AQI 1–5 come from a mock reading provider.
@@ -49,7 +60,7 @@ Write and obtain team agreement on these scope statements:
 - Source labels distinguish Wokwi firmware from the local helper. Neither establishes real sensor accuracy, calibration or electrical correctness.
 - Fan control, email alerts, predictive AI and a separate mobile app are not implemented scope.
 
-Confirm the instructor's submission rules with the team. If BOM/wiring deliverables are mandatory, agree how to label the reference design and actual simulated connections. Do not turn a required reference diagram into a requirement to buy hardware.
+Confirm the instructor's submission rules with the team. Use [D2](role%203/D2_BILL_OF_MATERIALS.md) for reference costs and D4 for actual simulated connections. Do not turn a required reference diagram into a requirement to buy hardware.
 
 List unresolved questions with an owner and next action. Example: whether the available Wokwi account can use the required local gateway. Do not mark that question resolved until connectivity is demonstrated.
 
@@ -70,25 +81,25 @@ Create a working matrix in an agreed issue, spreadsheet or submission workspace.
 | Result | Not run, pass, fail or blocked |
 | Evidence/revision | Actual result location and tested commit |
 
-The starter IDs below are internal planning IDs. They are not official FR/NFR numbers and do not certify instructor acceptance:
+Use D1 IDs for requirements. Keep the R2 IDs as local cross-references. Pair each row with the [Role 5 cases](ROLE_5_IMPLEMENTATION_GUIDE.md#8-create-a-requirement-linked-test-matrix). Check AT10.1 separately for local operation during internet loss.
 
-| Working ID | Candidate requirement to review | Owner/test source |
-|---|---|---|
-| R2-REQ-01 | Report all four metrics with explicit units, UTC time and simulation source | 1/3; MQTT, API and UI |
-| R2-REQ-02 | Store each device/report identity once and acknowledge after commit | 1/4; duplicate/fault tests |
-| R2-REQ-03 | Show latest valid data without rollback by older history | 1/4; replay/latest tests |
-| R2-REQ-04 | Activate/clear alerts using two fresh breach/normal reports | 1; per-metric tests |
-| R2-REQ-05 | Save editable server thresholds and confirm saved values | 1/4; API/UI tests |
-| R2-REQ-06 | Retrieve bounded/paginated history with stable ordering | 1/4; history tests |
-| R2-REQ-07 | Request status with matching UUID and a 15-second reply window | 1/3; status tests |
-| R2-REQ-08 | Separate device contact age from valid-measurement age; use a 180-second cutoff | 1; timed offline/stale tests |
-| R2-REQ-09 | Maintain a fixed 60-second sample schedule and at most 60 pending RAM reports | 3; firmware cadence/overflow tests |
-| R2-REQ-10 | Retry original reports and resume delivery within the agreed 30-second target | 3; actual firmware recovery test |
-| R2-REQ-11 | Retain seven-day measurement history while preserving current state/settings | 1/4; retention fixtures and duration evidence |
-| R2-REQ-12 | Restrict operator API access and device topic access with verified TLS | 1/3; auth/CSRF/ACL/TLS tests |
-| R2-REQ-13 | Distinguish ten device identities without data/threshold mixing | 1/3; multi-identity tests |
-| R2-REQ-14 | Meet the five-second ingress-to-visible-display target under stated conditions | 1; measured browser tests |
-| R2-REQ-15 | Complete planned 24-hour/seven-day trials and external reproduction | 1/3/4/5; actual duration/setup runs |
+| Working ID | D1 mapping | Requirement to review | Owner/test source |
+|---|---|---|---|
+| R2-REQ-01 | FR1, FR2, OR1, OR10 | Report all four metrics with explicit units, UTC time and simulation source | 1/3; MQTT, API and UI |
+| R2-REQ-02 | FR3, OR7 | Store each device/report identity once and acknowledge after commit | 1/4; duplicate/fault tests |
+| R2-REQ-03 | FR4, OR8 | Show latest valid data without rollback by older history | 1/4; replay/latest tests |
+| R2-REQ-04 | FR5, OR2, OR3 | Activate/clear alerts using two fresh breach/normal reports | 1; per-metric tests |
+| R2-REQ-05 | FR6, OR4 | Save editable server thresholds and confirm saved values | 1/4; API/UI tests |
+| R2-REQ-06 | FR4, NFR5 | Retrieve bounded/paginated history with stable ordering | 1/4; history tests |
+| R2-REQ-07 | OR9 | Request status with matching UUID and a 15-second reply window | 1/3; status tests |
+| R2-REQ-08 | FR4, OR5 | Separate device contact age from valid-measurement age; use a 180-second cutoff | 1; timed offline/stale tests |
+| R2-REQ-09 | FR1, NFR2, OR6 | Maintain a fixed 60-second sample schedule and at most 60 pending RAM reports | 3; firmware cadence/overflow tests |
+| R2-REQ-10 | FR2, NFR2, OR8 | Retry original reports and resume delivery within the agreed 30-second target | 3; actual firmware recovery test |
+| R2-REQ-11 | NFR5 | Retain seven-day measurement history while preserving current state/settings | 1/4; retention fixtures and duration evidence |
+| R2-REQ-12 | NFR3, OR11 | Restrict operator API access and device topic access with verified TLS | 1/3; auth/CSRF/ACL/TLS tests |
+| R2-REQ-13 | NFR4 | Distinguish ten device identities without data/threshold mixing | 1/3; multi-identity tests |
+| R2-REQ-14 | NFR1 | Meet the five-second ingress-to-visible-display target under stated conditions | 1; measured browser tests |
+| R2-REQ-15 | AT10.2 to AT10.4 | Complete planned 24-hour/seven-day trials and external reproduction | 1/3/4/5; actual duration/setup runs |
 
 Check this list against D1, Chapter 5 and any later lecturer instructions. Record conflicts and agree on a resolution with the team before changing requirements or tests.
 
@@ -116,12 +127,12 @@ Normal boundaries are inclusive. Use values just inside, exactly on and just out
 
 ## 6. Milestone B: review the MQTT agreement
 
-Use [README's device contract](README.md#device-integration-contract) and the actual source as the starting point. Confirm these decisions with Roles 1/3/4:
+Use [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) and the actual source as the starting point. Confirm these decisions with Roles 1/3/4:
 
 1. Devices are registered as `room-01` through `room-10`.
 2. Each device uses its own MQTT account and exact telemetry/ack/command/status topics.
 3. Topic identity, body identity and authenticated topic permissions agree.
-4. All eleven telemetry fields are required, exact snake_case, with no extra fields or quoted numbers.
+4. All ten telemetry fields are required, exact snake_case, with no extra fields or quoted numbers.
 5. Firmware uses `source=wokwi`; the C# helper uses `source=local-publisher`.
 6. All publications use `retain=false`. The broker rejects retained publishing.
 7. Backend publications use QoS 1. Record the selected firmware library's actual QoS and packet capacity.
@@ -135,11 +146,11 @@ Use [README's device contract](README.md#device-integration-contract) and the ac
 
 The broker uses the authenticated username as the effective client ID. Coordinate device allocation so no helper and firmware compete for the same account.
 
-Put agreed corrections into README's contract. Have Role 3 identify a firmware change and Role 1/4 identify a server/database change when the contract changes. Do not create a second incompatible payload format in a report.
+Put agreed corrections into D6. Have Role 3 identify a firmware change and Role 1/4 identify a server/database change when the contract changes. Do not create a second incompatible payload format in a report.
 
 ## 7. Document MQTT success and rejection examples
 
-Use the four payload examples already embedded in README and the Role 3 guide. Do not hardcode a dated example as a fresh report. Add acceptance cases for these outcomes:
+Use the four payload examples in D6. Do not hardcode a dated example as a fresh report. Add acceptance cases for these outcomes:
 
 | Input | Required result |
 |---|---|
@@ -233,6 +244,8 @@ Run service/fault/browser/timing scripts sequentially. A unique device alone doe
 | E. Recovery/security | 1/3/5 | Recorded retry/replay/overflow/reboot/ACL/TLS/fault results |
 | F. Final acceptance | All, independent testing by 5 | Requirement matrix, actual duration results, reproduction and submission checklist reviewed |
 
+For checkpoint E, assign separate evidence for network loss, server restart, malformed input and simultaneous load. For F, review the 24-hour stability record, seven-day trial log and another team's unaided rebuild separately. A local author result cannot close independent acceptance.
+
 If gateway access is blocked, mark checkpoint C blocked. Continue server tests with the local publisher and keep their scope explicit. Do not replace a required Wokwi proof without an agreed scope decision.
 
 ## 12. Track risks with owners and actions
@@ -261,20 +274,20 @@ Use this sequence:
 1. Identify the conflict using a concrete input and observed output.
 2. Check the relevant D1 requirement and any applicable course criterion.
 3. Agree the intended behavior with the owners.
-4. Update README's contract and the acceptance matrix.
+4. Update D6 and the acceptance matrix.
 5. Have owners change code only if needed.
 6. Have Role 5 rerun the affected cases and regressions.
 7. Update STATUS only when the matching result exists.
 
 Keep unresolved decisions visible. A document edit does not make a timing/security requirement pass.
 
-## 14. Prepare D1 and D6 without missing dependencies
+## 14. Maintain D1 and D6
 
-D1 and D6 are future course outputs, not existing downloadable prerequisites. Use this repository to start drafting them. Confirm the required format with the instructor.
+Maintain the [D1 requirements](role%202/D1_REQUIREMENTS.md) and review the [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md). Confirm the submission format with the lecturer.
 
 For D1, include scope, actors, source boundaries, measurable functional/nonfunctional requirements, assumptions, exclusions and the requirement-to-test matrix. Distinguish desired behavior from accepted implementation.
 
-For D6, include MQTT topics/permissions, all message fields/types/examples, source/UTC/replay rules, duplicate/ack semantics, actual QoS, HTTP paths/bodies/responses/errors, cookie/CSRF flow and version history. Role 5 supplies the runnable Postman collection and results; you review it against the agreed contract.
+When reviewing D6, check MQTT topics/permissions, all message fields/types/examples, source/UTC/replay rules, duplicate/ack semantics, actual QoS, HTTP paths/bodies/responses/errors, cookie/CSRF flow and version history. Role 5 supplies the runnable Postman collection and results; you review it against the agreed contract.
 
 Keep these repository guides current. Store submission-format reports in the agreed submission workspace unless the team explicitly adds them to Git. Do not link an unavailable project report as required reading.
 
@@ -293,9 +306,9 @@ Do not send the whole `.secrets/` directory. A receiving machine normally genera
 ## 16. Completion checklist
 
 - [ ] The team reviewed each grading criterion, recorded evidence and gaps, and updated the [acceptance checklist](STATUS.md#integration-and-acceptance-checklist).
-- [ ] The simulation-only scope and physical-reference limits are agreed.
+- [x] The lecturer approved simulator-only delivery. Physical hardware is reference material.
 - [ ] Each requirement maps to an owner, actual implementation or pending output, and an acceptance case.
-- [ ] README's MQTT/API contract is reviewed against the source with Roles 1/3/4.
+- [ ] The D6 contract is reviewed against the source with Roles 1/3/4.
 - [ ] Defaults, ranges, UTC, freshness, alert boundaries and error precedence are unambiguous.
 - [ ] Wokwi/gateway access has an observed result rather than an assumption.
 - [ ] Device identities and shared-service test windows are assigned.
