@@ -14,7 +14,7 @@ Use **https://github.com/Khanh170505/IOT_Group-3** as the team's only project re
 | 3. Simulation and firmware | [ROLE_3_IMPLEMENTATION_GUIDE.md](ROLE_3_IMPLEMENTATION_GUIDE.md) | Wokwi firmware, queue/retry/status behavior and reproducible device project |
 | 5. Testing and presentation | [ROLE_5_IMPLEMENTATION_GUIDE.md](ROLE_5_IMPLEMENTATION_GUIDE.md) | Independent tests/Postman, actual evidence, D7/D8 and demo/slides/video |
 
-Read the guide for your assigned role after setup and STATUS. These are work instructions, not completed role deliverables or acceptance reports. The official assignment/rubric is not included; role 2 obtains it from the course/team and confirms the submission requirements.
+Read your role guide after setup. Use the grading criteria in [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view) for the week 12 team self-assessment. Exercise 5.3 includes self-assessment in the final milestone. Track progress in the [acceptance checklist](STATUS.md#integration-and-acceptance-checklist).
 
 ## Role 1 and Role 4 design reports
 

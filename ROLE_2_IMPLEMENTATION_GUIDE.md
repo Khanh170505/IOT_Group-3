@@ -22,7 +22,7 @@ The team's only project repository is [IOT_Group-3](https://github.com/Khanh1705
 | [Ingestion.cs](backend/Iaq.Api/Services/Ingestion.cs) | Transactions, duplicates, latest, alerts and status matching |
 | [IaqDb.cs](backend/Iaq.Api/Persistence/IaqDb.cs) | Actual database mapping and device registration |
 
-No previous repository or unavailable project document is required to start. The official assignment/rubric is not included here. Obtain it from the team or course before claiming final course compliance. Record the title/version/date you actually received. Do not invent official requirement IDs or instructor approval.
+Use the [D1 requirements](role%202/D1_REQUIREMENTS.md) for project requirements and [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view) for grading criteria. Coordinate the week 12 team self-assessment. Record evidence and gaps for each criterion in the existing team records. Review the results with the team for Exercise 5.3.
 
 ## 2. Define your responsibility boundaries
 
@@ -60,7 +60,7 @@ Create a working matrix in an agreed issue, spreadsheet or submission workspace.
 | Field | What to write |
 |---|---|
 | Working ID | A stable team ID, such as R2-REQ-01 |
-| Official requirement | The actual rubric ID/quote, or `not mapped yet` |
+| Course reference | Chapter 5 section and criterion name, where applicable. Keep D1 requirement IDs in the project mapping. |
 | Requirement | One measurable statement |
 | Implementation | Existing source path or future owner/output |
 | Source/scope | Wokwi, local-publisher, server or documentation |
@@ -90,7 +90,7 @@ The starter IDs below are internal planning IDs. They are not official FR/NFR nu
 | R2-REQ-14 | Meet the five-second ingress-to-visible-display target under stated conditions | 1; measured browser tests |
 | R2-REQ-15 | Complete planned 24-hour/seven-day trials and external reproduction | 1/3/4/5; actual duration/setup runs |
 
-Read the official assignment before freezing this list. Resolve conflicts explicitly rather than silently changing the code or requirements to obtain a pass.
+Check this list against D1, Chapter 5 and any later lecturer instructions. Record conflicts and agree on a resolution with the team before changing requirements or tests.
 
 ## 5. Review the numeric rules before approving examples
 
@@ -247,7 +247,7 @@ Start with these project-specific risks and revise them based on evidence:
 | Recovery retry waits for the next 60-second sample | 3 implements independent scheduling; 5 measures actual recovery |
 | Mac/Linux permission or architecture failure | 1/4 test that environment before claiming support |
 | Duration trial cannot finish before submission | 2/5 schedule early and report the actual completed duration |
-| Official rubric/security material missing | 2 obtains it and records unresolved acceptance conditions |
+| Security checklist still needed | Role 2 obtains section 4.5.5 and confirms the security evidence required for handover. |
 | Secret or private key included in an export | Each owner reviews staged/exported data; 4 coordinates safe handoff |
 
 Give each risk a status, impact, next action and review date. Do not describe an untested workaround as a mitigation already completed.
@@ -259,7 +259,7 @@ For every change, record the old rule, new rule, reason, affected code/docs/test
 Use this sequence:
 
 1. Identify the conflict using a concrete input and observed output.
-2. Check the official requirement if available.
+2. Check the relevant D1 requirement and any applicable course criterion.
 3. Agree the intended behavior with the owners.
 4. Update README's contract and the acceptance matrix.
 5. Have owners change code only if needed.
@@ -292,7 +292,7 @@ Do not send the whole `.secrets/` directory. A receiving machine normally genera
 
 ## 16. Completion checklist
 
-- [ ] The official assignment/rubric version is recorded, or its absence remains an explicit blocker.
+- [ ] The team reviewed each grading criterion, recorded evidence and gaps, and updated the [acceptance checklist](STATUS.md#integration-and-acceptance-checklist).
 - [ ] The simulation-only scope and physical-reference limits are agreed.
 - [ ] Each requirement maps to an owner, actual implementation or pending output, and an acceptance case.
 - [ ] README's MQTT/API contract is reviewed against the source with Roles 1/3/4.

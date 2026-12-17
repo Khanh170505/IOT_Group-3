@@ -23,7 +23,7 @@ Use [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3) as the only projec
 | [Functional browser script](tests/browser_smoke.py) | Current data, history, settings, status, display latency and mobile checks |
 | [Static UI script](tests/ui_polish_smoke.py) | Artwork/chart/responsive behavior and a browser-boundary failure fixture |
 
-Get the actual assignment/rubric and reviewed requirements matrix from Role 2. They are not supplied as completed course reports in this repository. Use proposed case IDs below while official mapping is pending. Do not invent official FR/NFR IDs.
+Use the [D1 requirements](role%202/D1_REQUIREMENTS.md) and the requirements matrix reviewed by Role 2 to map each test to its acceptance check. For the team self-assessment, use the testing criterion in [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view). Link the test plan, automated results, four adverse scenarios and trial log. Flag missing evidence.
 
 Firmware, Wokwi project files, a Postman collection and independent acceptance reports are future outputs. Do not treat them as existing files to download.
 
@@ -459,7 +459,7 @@ Course-format D7/D8 and presentation assets are future submission outputs. These
 
 ## 17. Completion checklist
 
-- [ ] The official requirements/rubric or its absence is recorded with Role 2.
+- [ ] Role 2 received the testing evidence and outstanding gaps for the team self-assessment.
 - [ ] A dedicated deployment, device allocation and test window are agreed.
 - [ ] The baseline, tested commit, tester, source and environment are recorded.
 - [ ] Current unit/buffer/build checks have actual exit codes and results.

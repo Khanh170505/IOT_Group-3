@@ -29,7 +29,7 @@ The team's only project repository is **https://github.com/Khanh170505/IOT_Group
 - Detailed role 2 and role 5 guides covering requirements/contracts/integration and independent acceptance/Postman/evidence/presentation. Their publication does not complete those roles' work.
 - Reviewed [D5 database design](role%204/D5_DATABASE_DESIGN.md) in `role 4/`, covering the complete schema, migrations, constraints/indexes and persistence behavior.
 
-This repository contains code/configuration, five root Markdown guides, and D3/D5 in the role folders, for seven Markdown files in total. D1/D2/D4/D6/D7/D8 reports, screenshots, historical execution evidence and the final presentation package are not included. Prepare the remaining required items as future work. Start integration with README's contract and the existing source. Role 2 must obtain the official assignment/rubric before final course compliance can be assessed.
+This repository contains code/configuration, five root Markdown guides, and D3/D5 in the role folders, for seven Markdown files in total. D1/D2/D4/D6/D7/D8 reports, screenshots, historical execution evidence and the final presentation package are not included. Prepare the remaining required items as future work. Start integration with README's contract and the existing source. Role 2 coordinates the team self-assessment.
 
 ## Verification status
 
@@ -68,13 +68,14 @@ D3/D5 were reviewed on 06 December 2026 against this repository's source, migrat
 | MQTT/Compose configuration, initialization/start/stop scripts and SetupTool | Verified gateway entitlement and accepted firmware MQTT/TLS integration |
 | Local publisher and BufferChecks | Firmware recovery/queue/status acceptance |
 | Unit, browser and integration test source | A delivered Postman collection, official screenshots/video/slides and independent test reports |
-| README setup/operations instructions and device contract; this status; detailed guides for roles 2/3/5 | Official rubric and completed duration/reproduction evidence |
+| README setup/operations instructions and device contract; this status; detailed guides for roles 2/3/5 | Completed duration/reproduction evidence |
 | Reviewed D3 in role 1/ and D5 in role 4/ | Remaining D1/D2/D4/D6/D7/D8 reports and final integrated-version/course-format approval |
 
 D1–D8 identify the course outputs: D1 requirements, D2 BOM/component choices, D3 architecture, D4 simulation/wiring, D5 database design, D6 interfaces/Postman, D7 screenshots/demo and D8 actual faults/lessons. D3/D5 are now available as reviewed implemented-design reports. They still need updates after firmware integration and any instructor-required formatting. The other course reports and final acceptance remain open. Keep all seven Markdown documents consistent; generated evidence and other submission assets remain separate unless explicitly added.
 
 ## Integration and acceptance checklist
 
+- [ ] In week 12, Role 2 coordinates the team self-assessment against [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view). Record evidence and gaps for each criterion, then review the assessment for Exercise 5.3.
 - [ ] Role 2 reviews and finalizes the implemented MQTT/HTTP behavior and requirements matrix.
 - [ ] Role 3 verifies gateway access/licensing and MQTT/TLS connectivity; no gateway entitlement is assumed.
 - [ ] The same report_id appears in Wokwi output, database/API and stored acknowledgement; a retry creates no duplicate row.
