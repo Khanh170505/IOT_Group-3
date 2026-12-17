@@ -14,7 +14,7 @@ The following sections distinguish database-enforced constraints from applicatio
 
 ## 2. Storage architecture
 
-The backend uses PostgreSQL 17 with EF Core/Npgsql 10.0.4. The database name/user configured by Compose is iaq. PostgreSQL is on the private Docker network without a published host port. The deployment stores data in the postgres-data named volume under Compose project iaq-local.
+The backend uses PostgreSQL 17 with EF Core/Npgsql 10.0.4. The database name/user configured by Compose is iaq. PostgreSQL is on the private Docker network without a published host port. The everyday project uses `iaq-local_postgres-data`. The isolated test project uses `iaq-test_postgres-data`.
 
 There are six business tables and one EF infrastructure table. Each registered device currently represents a room. There is no separate rooms, users, roles or sensor-catalog table. Operator authentication is configured in the backend; its password hash is not stored in these business tables.
 
@@ -219,12 +219,15 @@ Eight-day timestamp fixtures verify deletion rules, not eight days of uptime. A 
 
 ## 12. Read-only cross-check queries
 
-Run commands from the repository root after starting the correct local stack. The following examples read schema/reports without printing credentials:
+Run commands from the repository root after starting the correct local stack. Choose the project that received the report. Set the flag to `$false` for everyday use. The following queries use the same project selection as the startup scripts.
 
 ```powershell
-docker compose --env-file .secrets/compose.env exec -T postgres psql -U iaq -d iaq -c '\dt'
-docker compose --env-file .secrets/compose.env exec -T postgres psql -U iaq -d iaq -c 'SELECT device_id, report_id, measured_at, received_at, stored_at, source, replayed FROM measurements ORDER BY received_at DESC LIMIT 10;'
-docker compose --env-file .secrets/compose.env exec -T postgres psql -U iaq -d iaq -c 'SELECT device_id, report_id, count(*) FROM measurements GROUP BY device_id, report_id HAVING count(*) > 1;'
+$TestStack = $true
+. ./scripts/LocalStack.ps1
+docker @compose ps
+docker @compose exec -T postgres psql -U iaq -d iaq -c '\dt'
+docker @compose exec -T postgres psql -U iaq -d iaq -c 'SELECT device_id, report_id, measured_at, received_at, stored_at, source, replayed FROM measurements ORDER BY received_at DESC LIMIT 10;'
+docker @compose exec -T postgres psql -U iaq -d iaq -c 'SELECT device_id, report_id, count(*) FROM measurements GROUP BY device_id, report_id HAVING count(*) > 1;'
 ```
 
 The duplicate query should return no rows. Query the report ID from an actual firmware/publisher run rather than matching unrelated screenshots. This SQL template needs the observed ID substituted:
@@ -266,11 +269,11 @@ These are reproducible check templates, not claims that a new live query passed 
 
 The database persists in its Docker volume. Normal stop/start retains it. Initialization refuses to issue new credentials if surviving private artifacts or a database volume indicate an existing deployment without its credential source.
 
-Keep a private backup of the matching configuration and database. Role 4 still needs to demonstrate a backup/restore procedure in an isolated test target: record the PostgreSQL/migration version, take a consistent pg_dump, restore into the separate target, and compare schema, representative report identities, thresholds, latest/active state and API behavior. Preserve private access without committing dumps, passwords or keys.
+Keep a private backup of the matching configuration and database. Follow the [Role 4 recovery drill](../ROLE_4_IMPLEMENTATION_GUIDE.md#practice-backup-and-restore) on the isolated project. For final acceptance, record the PostgreSQL/migration version, take a consistent pg_dump, restore into the separate target, and compare schema, representative report identities, thresholds, latest/active state and API behavior. Preserve private access without committing dumps, passwords or keys.
 
 Do not treat changing a password in compose.env as a database account migration. The existing PostgreSQL account retains its stored password. Do not restore over the only demonstration database or delete its volumes to make a verification pass.
 
-This report does not claim backup/restore or external reproduction is complete. Mac/Linux deployment also requires verification of permissions, architecture and dependencies before support is claimed.
+The [17 December results](../VERIFICATION.md) include five local persistence checks and a database restore. Application recovery and external reproduction remain open. Mac/Linux deployment also requires verification of permissions, architecture and dependencies before support is claimed.
 
 ## 14. Validation coverage and remaining work
 
@@ -278,6 +281,6 @@ Existing source checks include unit/domain tests and [verify_persistence.py](../
 
 This D5 was reviewed against all six business-table definitions, the EF infrastructure columns, primary/foreign keys, indexes, migration sources and application transaction/retention logic. No old database totals or unavailable evidence files are used as current proof.
 
-Remaining acceptance includes actual Wokwi report/ack/database matching, independent Role 5 tests, backup/restore, receiving-machine reproduction, and real 24-hour/seven-day trials. Document availability does not close those conditions.
+Remaining acceptance includes actual Wokwi report/ack/database matching, independent Role 5 tests, application checks on restored data, receiving-machine reproduction, and real 24-hour/seven-day trials. Document availability does not close those conditions.
 
 Role 4 maintains this report and the schema snapshot after agreed persistence changes. Role 1 integrates storage into the server; Role 2 reviews meanings; Role 3 preserves report identity/times; Role 5 independently verifies outcomes. Keep [README](../README.md), [STATUS](../STATUS.md) and [D3](../role%201/D3_SYSTEM_ARCHITECTURE.md) consistent.
