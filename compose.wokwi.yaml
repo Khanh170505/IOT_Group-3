@@ -1,0 +1,8 @@
+name: iaq-p4b
+services:
+  mosquitto:
+    ports: !override
+      - 127.0.0.1:28883:8883
+  backend:
+    ports: !override
+      - 127.0.0.1:28443:8443

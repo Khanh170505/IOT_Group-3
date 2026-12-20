@@ -1,6 +1,22 @@
-# D4 — Reference Wiring & Hardware Architecture (ESP32-C3 + ENS160/AHT21)
+# D4. Simulator wiring and reference hardware
 
-> **Scope note:** This project is delivered as a **simulator-only** implementation (Wokwi ESP32-C3). No physical assembly or sensor calibration was required for grading. This document serves as the reference wiring specification aligned with `D2_BILL_OF_MATERIALS.md` for future physical prototyping.
+## Installed configuration
+
+The [Wokwi diagram](../firmware/diagram.json) contains one ESP32-C3 DevKitM-1 and the serial monitor. The [firmware](../firmware/src/main.cpp) generates the measurements. There is no physical installation, sensor bus, calibration result or measured gas concentration.
+
+~~~text
+ESP32-C3 TX  ---->  Serial monitor RX
+ESP32-C3 RX  <----  Serial monitor TX
+~~~
+
+| Board pin | Simulator endpoint | Purpose |
+|---|---|---|
+| esp:TX | $serialMonitor:RX | Boot, sample, retry and acknowledgement logs |
+| esp:RX | $serialMonitor:TX | Scenario and recovery commands |
+
+## Future prototype only
+
+[D2](D2_BILL_OF_MATERIALS%20By%20role%203.md) prices a Super Mini as a reference. The simulator uses a DevKitM-1. The following example has not been built. Verify the chosen board, breakout documentation, bus addresses, pull-ups and pin assignments before any physical work. It is outside the simulator acceptance test.
 
 ## 1. Components
 
@@ -17,10 +33,8 @@
 | :--- | :--- | :--- | :--- |
 | `3V3` | `VIN` / `VCC` | Power (3.3 V) | **Do not connect to 5 V** if the breakout has no 3.3 V regulator |
 | `GND` | `GND` | Common Ground | Shared ground reference |
-| `GPIO 8` | `SDA` | I2C Data | Default SDA on ESP32-C3 (configurable in firmware) |
-| `GPIO 9` | `SCL` | I2C Clock | Default SCL on ESP32-C3 (configurable in firmware) |
-
-> **Pull-up resistors & logic levels:** Both the ESP32-C3 and the ENS160/AHT21 breakout operate natively at **3.3 V logic**, so no level shifter is required. Standard I2C breakout modules already include 4.7 kΩ–10 kΩ pull-up resistors on `SDA` and `SCL` to `3.3 V`.
+| `GPIO 8` | `SDA` | I2C Data | Proposed data pin, unused in simulation |
+| `GPIO 9` | `SCL` | I2C Clock | Proposed clock pin, unused in simulation |
 
 ## 3. Schematic Diagram (ASCII)
 
@@ -37,3 +51,4 @@
 |  [USB-C 5V IN]    |                |  Addr: 0x53 (ENS160)   |
 |                   |                |        0x38 (AHT21)    |
 +-------------------+                +------------------------+
+```

@@ -11,3 +11,6 @@ COMPOSE = [
     "docker", "compose", "-p", "iaq-test", "-f", "compose.yaml",
     "-f", "compose.test.yaml", "--env-file", str(SECRETS / "compose.env"),
 ]
+
+if (EVIDENCE / "trials").exists():
+    raise SystemExit("Trial logs exist. Stop the trial services and archive the trials directory before running disruptive checks.")

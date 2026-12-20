@@ -1,30 +1,25 @@
 # Indoor Air Quality — Group 3
 
-Simulation-only indoor air quality monitoring: temperature, humidity, estimated eCO2 and ENS160 AQI (1–5). The local MQTT publisher simulates device data; Mosquitto, the ASP.NET Core backend, PostgreSQL and the browser dashboard run as real services. Physical hardware is outside scope. Wokwi firmware/gateway integration remains open.
+Simulation-only indoor air quality monitoring: temperature, humidity, estimated eCO2 and ENS160 AQI (1–5). The local MQTT publisher simulates device data; Mosquitto, the ASP.NET Core backend, PostgreSQL and the browser dashboard run as real services. Physical hardware is outside scope. The [firmware project](firmware/README.md) needs a working local Wokwi gateway. See [Release candidate and demo](RELEASE.md) for the provisional package and isolated rehearsal.
 
-Start with [project status and ownership](STATUS.md), [verification results](VERIFICATION.md) and [D1 requirements](role%202/D1_REQUIREMENTS.md). The role guides below describe each teammate's work. Keep private credentials and raw test logs out of Git.
+Start with [project status and ownership](STATUS.md), [verification results](VERIFICATION.md) and [D1 requirements](Deliverable%20Submissions/D1_REQUIREMENTS%20By%20role%202.md). The role guides below describe each teammate's work. Keep private credentials and raw test logs out of Git.
 
-Use **https://github.com/Khanh170505/IOT_Group-3** as the team's only project repository. These instructions use files in this repository or private configuration generated on the receiving machine. No other project repository or unavailable document is required. The [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) supplies the details needed by role 3; [STATUS.md](STATUS.md) lists ownership and open work. Role 3 should follow the [detailed firmware and Wokwi guide](ROLE_3_IMPLEMENTATION_GUIDE.md) for milestones, examples, tests and handoff.
+Use **https://github.com/Khanh170505/IOT_Group-3** as the team's only project repository. These instructions use files in this repository or private configuration generated on the receiving machine. No other project repository or unavailable document is required. The [D6 interface specification](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) supplies the details needed by role 3; [STATUS.md](STATUS.md) lists ownership and open work. Role 3 should follow the [detailed firmware and Wokwi guide](ROLE_3_IMPLEMENTATION_GUIDE.md) for milestones, examples, tests and handoff.
 
 ## Role guides
 
 | Role | Guide | Main output |
 |---|---|---|
-| 2. Requirements and integration | [ROLE_2_IMPLEMENTATION_GUIDE.md](ROLE_2_IMPLEMENTATION_GUIDE.md) | Reviewed requirements/contract, acceptance matrix, integration checkpoints and required D1/D6 outputs |
+| 2. Requirements and integration | [ROLE_2_IMPLEMENTATION_GUIDE.md](ROLE_2_IMPLEMENTATION_GUIDE.md) | D1 requirements, acceptance matrix and integration checkpoints |
 | 3. Simulation and firmware | [ROLE_3_IMPLEMENTATION_GUIDE.md](ROLE_3_IMPLEMENTATION_GUIDE.md) | Wokwi firmware, queue/retry/status behavior and reproducible device project |
 | 4. Database and documentation | [ROLE_4_IMPLEMENTATION_GUIDE.md](ROLE_4_IMPLEMENTATION_GUIDE.md) | D5, recovery drill, report and handover package |
 | 5. Testing and presentation | [ROLE_5_IMPLEMENTATION_GUIDE.md](ROLE_5_IMPLEMENTATION_GUIDE.md) | Independent tests/Postman, actual evidence, D7/D8 and demo/slides/video |
 
 Read your role guide after setup. Use the grading criteria in [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view) for the week 12 team self-assessment. Exercise 5.3 includes self-assessment in the final milestone. Track progress in the [acceptance checklist](STATUS.md#integration-and-acceptance-checklist).
 
-## Role 1 and Role 4 design reports
+## Deliverables and independent verification
 
-| Owner | Folder | Reviewed document |
-|---|---|---|
-| Role 1, Software lead | `role 1/` | [D3: system architecture](role%201/D3_SYSTEM_ARCHITECTURE.md) |
-| Role 4, Database and documentation | `role 4/` | [D5: database design](role%204/D5_DATABASE_DESIGN.md) |
-
-D3 describes components, deployment, interfaces, security and data flows. D5 documents the complete table dictionary, relationships, constraints/indexes, migrations, transactions and retention. Both were reviewed against the current source and SQL snapshot. They distinguish implemented design from pending firmware/acceptance. See the [verification register](VERIFICATION.md) for later live database and recovery checks.
+Open the [submission index](Deliverable%20Submissions/README.md) for D1 through D8, the [handover dossier](Deliverable%20Submissions/HANDOVER.md) for operators and receivers, and the [course review](Deliverable%20Submissions/COURSE_REVIEW.md) for grading risks and open evidence. Role 5 owns the final D6 package, D7, D8 and independent testing.
 
 ## Requirements
 
@@ -125,7 +120,7 @@ python tests/ui_polish_smoke.py
 python scripts/verify_timing.py
 ```
 
-The timing check needs about three uninterrupted minutes. Results go under `evidence/iaq-test/`. See the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md#4-reserve-devices-and-services) for device assignments.
+Allow just over six minutes for the timing check. Room 08 first answers status requests without sending measurements. After the reading becomes stale, the client goes silent for another 180 seconds. The check verifies a status timeout and preserves the active alert. Results go under `evidence/iaq-test/`. See the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md#4-reserve-devices-and-services) for device assignments.
 
 ### Disruptive checks
 
@@ -173,25 +168,14 @@ If Docker is unreachable, start its Linux engine. If the chart is empty, start t
 | `simulator/BufferChecks/` | Focused queue checks |
 | `infra/`, `compose.yaml`, `scripts/` | Broker configuration, deployment and verification utilities |
 | `tests/` | Unit tests and real-browser scripts |
-| `role 1/D3_SYSTEM_ARCHITECTURE.md` | Role 1 architecture report |
-| `role 4/D5_DATABASE_DESIGN.md` | Role 4 database report |
+| `Deliverable Submissions/` | Technical dossier, submission index and handover instructions |
 
 The database tables are `devices`, `measurements`, `threshold_settings`, `alert_states`, `alert_episodes`, and `status_requests`. Each report has a unique `(device_id, report_id)`. Ingestion stores measurements and alert changes transactionally, then acknowledges after commit. Hourly cleanup removes measurements older than seven days, closed alerts closed more than seven days ago and old status requests; latest snapshots, thresholds and active states remain separate.
 
 ## Device integration contract
 
-Use the [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) for MQTT topics, payloads, retry rules, HTTP requests and error responses. Role 2 maintains the contract with the implementation owners.
+Use the [D6 interface specification](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) for MQTT topics, payloads, retry rules, HTTP requests and error responses. Role 5 finalizes D6 with the implementation owners.
 
-### Role 3 implementation sequence
+### Verify simulated firmware
 
-1. Start the server and verify one C# publisher report, then stop that device's publisher.
-2. Verify Wokwi gateway/account access and the broker route. A public web gateway cannot reach this local deployment.
-3. Create an ESP32-C3 project under a proposed `firmware/` directory. That directory is not implemented yet.
-4. Synchronize UTC, verify TLS, authenticate and subscribe to ack/command.
-5. Send one current `source=wokwi` report. Match its ID across serial, stored ack, database/API and dashboard.
-6. Retry the same payload. Confirm one stored row and a duplicate ack.
-7. Implement independent sampling/reconnect timers, a bounded queue and exact-ID ack handling.
-8. Add status replies and deterministic normal/high/recovery/invalid scenarios.
-9. Test disconnect/reconnect, replay, lost ack, overflow, reboot, metric boundaries and device isolation with role 5.
-10. Deliver source, pinned build configuration, `diagram.json` and `wokwi.toml` with matching board/build paths. These files remain future outputs.
-11. Record actual tests and update README/STATUS with setup changes and limitations. Keep README, STATUS and all role guides consistent with the accepted implementation.
+Build the [existing ESP32-C3 project](firmware/README.md) with private settings for the selected deployment. Check gateway access and the loopback route first. Stop any publisher using the same identity. Match a `wokwi` report ID across serial, stored ack and API/database, then confirm the dashboard source and values. Retry the original report and verify one row and a duplicate ack. Record cadence, recovery, status, replay, overflow, reboot and metric boundaries against [D1](Deliverable%20Submissions/D1_REQUIREMENTS%20By%20role%202.md). Keep credentials, compiled firmware and raw logs private.

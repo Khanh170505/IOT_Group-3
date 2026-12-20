@@ -1,112 +1,73 @@
-"""Create a source/evidence delivery without tools, builds, runtime data or secrets."""
+"""Package a clean committed tree. Never walk local evidence or runtime state."""
 
 import hashlib
+import io
 import json
-import re
 from pathlib import Path
+import re
+import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-SKIP = {".tools", ".runtime", ".secrets", ".git", "bin", "obj", "__pycache__", "output"}
+SKIP = {".tools", ".runtime", ".secrets", ".git", ".pio", "bin", "obj",
+        "__pycache__", "output", "evidence", "node_modules", ".venv"}
+PRIVATE = {"secrets.h", "credentials.json", "compose.env", "access.md", "mosquitto.passwd"}
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def local_passwords():
+    roots = [ROOT / ".secrets", ROOT / "output/demo/.secrets"]
+    for path in (p for root in roots for p in root.rglob("credentials.json")):
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        for key in ("OperatorPassword", "OperatorPasswordHash", "DatabasePassword"):
+            yield data[key].encode()
+        for account in [data["Backend"], *data["Devices"]]:
+            yield account["Password"].encode()
 
 
 def main():
+    if git("status", "--porcelain"):
+        raise SystemExit("Commit changes or use a clean checkout before export.")
+    revision = git("rev-parse", "HEAD").decode().strip()
+    passwords = list(local_passwords())
+    files = {}
+    with zipfile.ZipFile(io.BytesIO(git("archive", "--format=zip", revision))) as source:
+        for entry in source.infolist():
+            if entry.is_dir():
+                continue
+            path = Path(entry.filename.lower())
+            data = source.read(entry)
+            if (SKIP.intersection(path.parts) or path.name in PRIVATE
+                    or path.name.startswith(".env") and path.name != ".env.example"
+                    or path.suffix in {".zip", ".key", ".pfx", ".pem", ".crt", ".p12", ".log", ".bin", ".elf"}
+                    or any(password in data for password in passwords)
+                    or re.search(rb"-----BEGIN [^-]*PRIVATE KEY-----", data)):
+                raise SystemExit(f"Refusing sensitive or generated file: {entry.filename}")
+            files[entry.filename] = data
+
+    manifest = {
+        "revision": revision,
+        "status": "provisional simulator source",
+        "files": [{"path": name, "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+                  for name, data in sorted(files.items())],
+    }
+    files["source-manifest.json"] = json.dumps(manifest, indent=2).encode()
     output = ROOT / "output"
     output.mkdir(exist_ok=True)
-    files = sorted(
-        p
-        for p in ROOT.rglob("*")
-        if p.is_file()
-        and not any(part in SKIP for part in p.relative_to(ROOT).parts)
-        and p.suffix.lower() not in {".zip", ".key", ".pfx", ".pyc"}
-        and p.name not in {".env"}
-    )
-    # Historical media are immutable evidence. Package English UI captures from
-    # successful runs only; retain other observations in the workspace.
-    readiness = ROOT / "evidence/final/final-readiness.json"
-    current_mode = (
-        json.loads(readiness.read_text(encoding="utf-8")).get("ui_mode")
-        if readiness.exists()
-        else None
-    )
-
-    def current_screenshot(path):
-        if "evidence" not in path.parts or path.suffix.lower() not in {".png", ".webm"}:
-            return True
-        report = path.parent / "browser.json"
-        if not report.exists():
-            return False
-        result = json.loads(report.read_text(encoding="utf-8"))
-        return (
-            result.get("ui_language") == "en"
-            and (current_mode is None or result.get("ui_mode") == current_mode)
-            and result.get("failure") is None
-            and bool(result.get("tests"))
-            and all(test.get("status") == "passed" for test in result["tests"])
-        )
-
-    files = [path for path in files if current_screenshot(path)]
-    credentials = json.loads(
-        (ROOT / ".secrets/credentials.json").read_text(encoding="utf-8-sig")
-    )
-    sensitive = [
-        credentials["OperatorPassword"],
-        credentials["OperatorPasswordHash"],
-        credentials["DatabasePassword"],
-        credentials["Backend"]["Password"],
-    ]
-    sensitive += [d["Password"] for d in credentials["Devices"]]
-    patterns = [s.encode() for s in sensitive]
-    manifest = []
-    for path in files:
-        data = path.read_bytes()
-        if any(value in data for value in patterns) or re.search(
-            rb"(?m)^-----BEGIN (?:RSA |EC )?PRIVATE KEY-----\r?$", data
-        ):
-            raise RuntimeError(
-                f"Refusing export: sensitive content in {path.relative_to(ROOT)}"
-            )
-        manifest.append(
-            {
-                "path": path.relative_to(ROOT).as_posix(),
-                "bytes": len(data),
-                "sha256": hashlib.sha256(data).hexdigest(),
-            }
-        )
-    manifest_path = output / "source-manifest.json"
-    manifest_path.write_text(
-        json.dumps(
-            {
-                "files": manifest,
-                "secret_scan": "passed; generated credentials/private keys excluded",
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
-    archive = output / "Iaq_Role1_Role4_Source.zip"
-    with zipfile.ZipFile(
-        archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6
-    ) as bundle:
-        for path in files:
-            bundle.write(path, path.relative_to(ROOT).as_posix())
-        bundle.write(manifest_path, "source-manifest.json")
+    archive = output / f"IAQ-provisional-{revision[:12]}.zip"
+    with zipfile.ZipFile(archive, "w") as bundle:
+        for name, data in sorted(files.items()):
+            info = zipfile.ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            bundle.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(archive) as bundle:
-        assert bundle.testzip() is None
-        assert not any(
-            any(part in SKIP for part in Path(name).parts) for name in bundle.namelist()
-        )
-    print(
-        json.dumps(
-            {
-                "archive": str(archive),
-                "source_files": len(files),
-                "archive_bytes": archive.stat().st_size,
-                "sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
-                "secret_scan": "passed",
-            }
-        )
-    )
+        if bundle.namelist() != sorted(files) or any(bundle.read(k) != v for k, v in files.items()):
+            raise RuntimeError("Archive verification failed")
+    print(archive.name, len(manifest["files"]), hashlib.sha256(archive.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":

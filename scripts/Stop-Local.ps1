@@ -1,6 +1,6 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([switch]$TestStack)
+param([switch]$WokwiStack, [switch]$DemoStack, [switch]$TestStack)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'LocalStack.ps1')

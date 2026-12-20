@@ -2,9 +2,13 @@
 
 Updated: 18 December 2026
 Owner: Role 2 (Requirements and Integration)
-Status: Active working record — team names, target dates, and Wokwi gateway status pending.
+Status: Active working record — team names and target dates pending. Role 1 verified the Wokwi gateway on 20 December.
 
 > Note: Keep private credentials, cookies, tokens, and `.secrets/` contents out of this file.
+
+## Role 1 update, 20 December 2026
+
+The [live Wokwi summary](../VERIFICATION.md#combined-handoff) resolves the gateway blocker for Room 01 on the lead machine. Role 5 still needs to check the release independently. See [developer verification](../VERIFICATION.md#phase-7-combined-release-check-20-december-2026) for security, load and restore results. Both duration trials stopped early. The table below preserves the 18 December assessment.
 
 ## 1. Integration Checkpoints
 
@@ -55,7 +59,7 @@ Mosquitto maps the authenticated username to the effective client ID. Do not run
 
 | Date | Version | Old rule | New rule | Reason | Affected files / tests | Agreed by |
 |---|---|---|---|---|---|---|
-| 2026-12-18 | D1 v1.1 / D6 v0.1 | Older D1/D6 wording differed on edge-case details | Aligned D1 with current D6 rules | Keep single consistent contract across Roles 1–5 | `role 2/D1_REQUIREMENTS.md`, `role 2/D6_INTERFACE_SPECIFICATION.md` | Role 2 (team review pending) |
+| 2026-12-18 | D1 v1.1 / D6 v0.1 | Older D1/D6 wording differed on edge-case details | Aligned D1 with current D6 rules | Keep single consistent contract across Roles 1–5 | `Deliverable Submissions/D1_REQUIREMENTS By role 2.md`, `Deliverable Submissions/D6_INTERFACE_SPECIFICATION By role 5.md` | Role 2 (team review pending) |
 
 ## 6. Week 12 Self-Assessment & Course Items (Pending)
 
