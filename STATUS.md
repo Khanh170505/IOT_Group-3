@@ -1,10 +1,12 @@
 # Implementation status and remaining work
 
-Updated 19 December 2026 by Role 3 (previous update 17 December 2026 by Role 1). Review after each integration milestone or acceptance run.
+Updated 20 December 2026 by Role 1. Review after each integration milestone or acceptance run.
 
 The lecturer accepted simulator-only delivery, as confirmed by the Software Lead. Physical hardware and sensor validation are out of scope. See [D1 v1.1](role%202/D1_REQUIREMENTS.md) for requirements and [README](README.md) for setup.
 
 ## Verification status
+
+**Phase 4A passed locally on 20 December.** The committed ESP32-C3 firmware compiled with placeholders. All .NET builds, 24 unit tests, publisher buffer checks, 7 standard integration checks, 8 checks with restart, 12 browser checks and 5 persistence checks passed. Offline and stale flags changed after 179.74 seconds with the active alert preserved. The [Phase 4A record](VERIFICATION.md#phase-4a-on-20-december-2026) separates the firmware build from the simulated MQTT traffic used in the running stack.
 
 **Locally verified on 17 December (Role 1) and 19 December (Role 3).** All 24 unit tests and the publisher buffer checks passed. The isolated deployment passed 8 integration, 5 persistence and 12 browser checks. The device went offline after 180.30 seconds and retained its active alert. The ESP32-C3 Wokwi firmware (`room-01`) connected over MQTT/TLS to the local stack and passed `high`, `invalid`, `malformed`, `disconnect`, `overflow` and `reboot` tests (see `role 3/ROLE_3_TEST_REPORT.md`). See the [verification register](VERIFICATION.md) for revisions, limitations and rerun commands.
 

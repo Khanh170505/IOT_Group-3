@@ -2,6 +2,40 @@
 
 Role 1 maintains local results. Role 5 records independent runs separately. Update this register and [project status](STATUS.md) after each run or change to the tested software, configuration or acceptance criteria.
 
+## Phase 4A on 20 December 2026
+
+Role 1 ran the simulator baseline on Windows x64 starting at 05:42 UTC. Application and firmware sources came from `cf5a9f6`. The setup and isolation changes are in `5128a70`. Tests used the Python MQTT clients with source `local-publisher`. The C# publisher ran its buffer checks. The ESP32-C3 build used placeholder credentials on port 18883 and never connected to a broker.
+
+| Check | Expected and observed | Local evidence under `evidence/iaq-p4a/20261220T…` |
+|---|---|---|
+| ESP32-C3 release | Built ELF and BIN. RAM 40,220 bytes, flash 900,622 bytes | Build output in `.tools/fw-ac52bd8/.pio/build/esp32-c3-devkitm-1/` |
+| API, publisher, SetupTool, BufferChecks and test project | All built with zero warnings and errors. 24 tests passed, none skipped. Queue overflow, churn, ordering and bounds passed | `.tools/buildcheck.log` |
+| Isolation | Default and phase configurations passed. An occupied port blocked a second launch before startup | Three project volumes under `iaq-p4a_` |
+| Offline and stale with active eCO2 alert | Both flags false at 178.732 s and true at 179.739 s after client close. Alert preserved within the 175 to 185 s test window | `055007Z/timing.json` |
+| Standard integration | 7/7 passed, including ten sequential identities | `055008Z/integration.json` |
+| Chromium dashboard | 7/7 passed. One matched report took 2.003 s from ingress to visible display against a 5 s target, using the same host clock | `055055Z/browser.json` and desktop and mobile screenshots |
+| Chromium interaction | 5/5 passed. Both browser runs recorded zero page errors | `055115Z/browser.json` |
+| Integration with backend restart | 8/8 passed, including the same seven checks. No acknowledgement during interruption. Retry succeeded after restart | `055122Z/integration.json` |
+| Persistence and broker policy | 5/5 passed. Zero duplicate groups. Database outage retry stored one row. Cross-device and retained writes stored none | `055211Z/persistence.json` |
+
+**Local baseline passed.** Recovery with `-SkipBuild` retained the credentials file hash. CA-verified health returned `ok` with database and MQTT connected. At 05:53 UTC all three phase containers had stopped with exit code 0. The everyday PostgreSQL container remained healthy. The six JSON reports contained no generated device or operator passwords. Raw reports and screenshots stay in this checkout.
+
+### Reproduce Phase 4A
+
+Use a dedicated Windows checkout with Docker Desktop running, Git, Python 3.14, OpenSSL and free loopback ports 18443 and 18883. Reserve `iaq-p4a` for this checkout. Keep its ignored `.secrets/test/` with its volumes. Run each command in a new process as shown.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Install-Phase4A.ps1
+.tools/pwsh/pwsh.exe -NoProfile -File scripts/Verify-Phase4A.ps1 -Stage Build
+.tools/pwsh/pwsh.exe -NoProfile -File scripts/Verify-Phase4A.ps1 -Stage Stack
+```
+
+The runner selects `IAQ_PHASE4A=1` for PowerShell and Python. It runs the timing check first, then integration, both browser suites, integration with backend interruption and persistence with database interruption. It checks health again after recovery and stops only the phase project, retaining data. The first run used these commands in steps while the runner was being written. Build and Stack can also run together by omitting `-Stage`.
+
+The host SDK 10.0.202 did not satisfy `global.json`. The local SDK 10.0.404 matched the repository SHA512. Other versions were PowerShell 7.5.4, Python 3.14.3, Compose 5.5.1, Playwright 1.66.1, Chromium headless shell 1260, PlatformIO 6.2.0, Espressif32 6.9.0, ArduinoJson 7.4.3 and MQTT 2.6.0. The first GCC build failed with `CreateProcess: No such file or directory`. A temporary drive mapping shortened the path and both builds then passed. The runner removes its mapping on exit.
+
+Windows curl reported unknown revocation status for the private CA. Python verified the certificate and hostname with the generated test CA. Chromium used the existing temporary private CA exception. These checks cover a local baseline. They do not establish Wokwi runtime behavior, simultaneous load, sustained retention or independent acceptance.
+
 ## Local results on 17 December 2026
 
 Both runs used Windows, PowerShell 7, .NET SDK 10.0.404, Docker Compose and simulated readings. The Python checks exercised the local broker, backend, database and dashboard. Neither run exercised Wokwi firmware or its gateway.
