@@ -1,5 +1,6 @@
 """All service checks use the isolated Compose project, including fault recovery."""
 
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,3 +12,16 @@ COMPOSE = [
     "docker", "compose", "-p", "iaq-test", "-f", "compose.yaml",
     "-f", "compose.test.yaml", "--env-file", str(SECRETS / "compose.env"),
 ]
+
+# Explicit opt-in for the reserved Phase 5 worktree only.
+if os.environ.get("IAQ_PHASE5") == "1":
+    SECRETS = ROOT / ".secrets/p5"
+    EVIDENCE = ROOT / "evidence/iaq-p5"
+    if (EVIDENCE / "trials").exists():
+        raise SystemExit("Phase 5 trial logs exist. Keep disruptive tests off this deployment.")
+    URL = "https://localhost:25443"
+    MQTT_PORT = 25883
+    COMPOSE = [
+        "docker", "compose", "-p", "iaq-p5", "-f", "compose.yaml",
+        "-f", "compose.p5.yaml", "--env-file", str(SECRETS / "compose.env"),
+    ]
