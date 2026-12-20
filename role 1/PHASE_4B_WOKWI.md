@@ -6,6 +6,8 @@ Wokwi CLI 0.29.1 authenticated and ran the compiled ESP32-C3 in the cloud. I use
 
 [Serial evidence for both runs](PHASE_4B_WOKWI_TRACE.txt). Both scenarios passed in the CLI. I verified the runner's clean build separately and checked its assertions against the saved serial logs.
 
+The subsequent [private gateway test](PHASE_4B_LIVE.md) connected the actual simulated ESP32-C3 to the local broker and verified delivery. The cloud results here describe a separate run.
+
 ## What the simulator demonstrated
 
 - Wi-Fi joined and NTP set UTC. The Wokwi serial monitor accepted normal, high and invalid while disconnected. It showed pending counts 1, 2 and 3. These counters establish enqueue behavior. They cannot establish payload contents or alert outcomes.

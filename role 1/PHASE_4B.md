@@ -2,7 +2,7 @@
 
 Role 1, Software Lead, 20 December 2026
 
-**Wokwi offline checks and host integration passed. Direct Wokwi MQTT delivery remains open.** After the initial host run the operator configured Wokwi CLI access. The [Wokwi follow-up](PHASE_4B_WOKWI.md) records the ESP32-C3 results separately. The host trace below is the only database trace in this report. The zero-byte Role 3 report remains unchanged. Its existence does not substantiate the completion claims in the original STATUS at cf5a9f6.
+**Direct Wokwi MQTT delivery passed.** See the [local ESP32-C3 integration results](PHASE_4B_LIVE.md) for the gateway run and the [Wokwi CI report](PHASE_4B_WOKWI.md) for offline checks. This earlier report documents the host test only. The zero-byte Role 3 report remains unchanged. Its existence does not substantiate the completion claims in the original STATUS at cf5a9f6.
 
 ## What ran
 
