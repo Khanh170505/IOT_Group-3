@@ -5,6 +5,7 @@ import subprocess
 import threading
 import time
 import socket
+from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor
 
 import paho.mqtt.client as mqtt
@@ -14,8 +15,8 @@ from test_stack import COMPOSE, EVIDENCE, MQTT_PORT, ROOT, SECRETS, URL
 from verify_integration import Device, eventually, stamp
 from verify_persistence import compose, sql
 
-if not __debug__ or COMPOSE[3] != "iaq-p5":
-    raise SystemExit("Use normal Python with IAQ_PHASE5=1 in the reserved worktree")
+if not __debug__ or COMPOSE[3] not in ("iaq-p5", "iaq-p7"):
+    raise SystemExit("Use normal Python with IAQ_PHASE5=1 or IAQ_PHASE7=1 in the reserved worktree")
 
 ca = str(SECRETS / "ca.crt")
 secret = json.loads((SECRETS / "credentials.json").read_text(encoding="utf-8-sig"))
@@ -148,7 +149,7 @@ def malformed():
         print(stamp(), "PASS five malformed inputs", rid, "recovery", good["report_id"])
     finally:
         d.close()
-    for port in (MQTT_PORT, 25443):
+    for port in (MQTT_PORT, urlsplit(URL).port):
         with socket.create_connection(("localhost", port), timeout=5) as conn:
             try:
                 ssl.create_default_context(cafile=ca).wrap_socket(conn, server_hostname="wrong.invalid")
@@ -164,7 +165,7 @@ def network():
     broker = compose("ps", "-q", "mosquitto").strip()
     d = device("room-01")
     try:
-        subprocess.run(["docker", "network", "disconnect", "iaq-p5_iaq", broker], check=True)
+        subprocess.run(["docker", "network", "disconnect", f"{COMPOSE[3]}_iaq", broker], check=True)
         try:
             r = d.report()
             d.client.publish("iaq/v1/room-01/telemetry", json.dumps(r), qos=1)
@@ -174,7 +175,7 @@ def network():
             assert sql(f"select count(*) from measurements where report_id='{r['report_id']}'") == "0"
             d.close()
         finally:
-            subprocess.run(["docker", "network", "connect", "--alias", "mosquitto", "iaq-p5_iaq", broker], check=True)
+            subprocess.run(["docker", "network", "connect", "--alias", "mosquitto", f"{COMPOSE[3]}_iaq", broker], check=True)
         start = time.monotonic()
         d = device("room-01")
         r["replayed"] = True

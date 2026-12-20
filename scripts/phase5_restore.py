@@ -1,6 +1,7 @@
 """Round-trip a quiescent dump, then exercise the API against the copy."""
 import subprocess
 import uuid
+from datetime import datetime
 
 from phase5 import COMPOSE, ROOT, compose, device, login, prefix, session, stamp
 
@@ -27,9 +28,17 @@ def snapshot(database):
 def read():
     call = session()
     call("POST", "/api/login", data=login)
-    return call, [call("GET", prefix + p)[key] if key else call("GET", prefix + p)
-                  for p, key in [("latest", "latest"), ("history", "items"), ("settings", None),
-                                 ("alerts", None)]]
+    alerts = call("GET", prefix + "alerts")
+    # SQL orders episodes by opening time only. Check that order before
+    # normalizing ties, which can change when PostgreSQL rebuilds a table.
+    history = alerts["history"]
+    times = [datetime.fromisoformat(row["opened_at"]) for row in history]
+    assert times == sorted(times, reverse=True)
+    history.sort(key=lambda row: (row["opened_at"], row["id"]))
+    alerts["active"].sort(key=lambda row: row["metric"])
+    return call, [call("GET", prefix + "latest")["latest"],
+                  call("GET", prefix + "history")["items"],
+                  call("GET", prefix + "settings"), alerts]
 
 
 def main():

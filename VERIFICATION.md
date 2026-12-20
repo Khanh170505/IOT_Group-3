@@ -2,6 +2,22 @@
 
 Role 1 maintains local results. Role 5 records independent runs separately. Update this register and [project status](STATUS.md) after each run or change to the tested software, configuration or acceptance criteria.
 
+## Phase 7 combined release check, 20 December 2026
+
+Role 1 tested the combined application and firmware from ba1130c on Windows. The release adds test tooling and documentation. The application and firmware source trees are unchanged. The archive manifest gives the packaged revision. These are developer checks. Role 5 should record independent results against that manifest.
+
+| Check | Observed result |
+|---|---|
+| Build and isolation | ESP32-C3 compiled with placeholders. The host callback fixture passed. Compose checks covered local, test, 4A, 4B, 5, 6 and 7 projects. |
+| HTTPS and MQTT | Seven integration groups passed, then eight with backend restart. Five persistence and broker-policy checks passed. Twelve Chromium checks passed. One report reached visible display in 1.995 seconds. |
+| D1 AT6 | Room 08 on the isolated 4B stack used a Python client. The same valid reading stayed fresh at 60 and 120 seconds and became stale while online at 181 seconds. After disconnect, an unanswered request timed out in 15.13 seconds. The device went offline after 180.189 seconds with its active alert intact. |
+| Wokwi | The private gateway ran the prepared Room 01 binary from the unchanged firmware against a freshly built backend. Report room-01-AE81F25B-000002 matched the duplicate ack, one database row, API history and Edge. Status, high, invalid, malformed, recovery and reboot checks passed. Delivery resumed in 3.546 seconds. |
+| Overflow | Two oldest reports dropped. Sequences 14 to 73 retained all 60 serial timestamps. First recovery ack took 3.141 seconds and the queue drained in 298.516 seconds. Five fresh samples remained 60 seconds apart. All 76 first-boot SQL records matched API history. Reboot C2E4856F reset both counters. |
+| Faults and access | Ten retry pairs had identical storage times. Ten concurrent clients stored distinct reports. Five malformed inputs, TLS hostname rejection, anonymous access, CSRF, logout, login throttling and MQTT credential checks passed. The broker partition produced no stored ack. The same report recovered in 3.202 seconds. |
+| Recovery | A same-engine restore matched all seven table snapshots. Four alert episodes shared an opening timestamp. Their order changed after restore, causing the original list comparison to fail. The revised check validates newest-first order before comparing tied records by ID. The rerun passed API reads and a write confined to the copy. The original database returned to service and the temporary copy was removed. |
+
+Local records are in evidence/iaq-p7, evidence/iaq-p4b/20261220T074626Z and .runtime in the coordinating checkout. The [release guide](RELEASE.md) covers reruns. The deployment tests stopped after verification. No endurance trial was restarted. Internet loss, independent acceptance and a receiving team's rebuild remain open.
+
 ## Combined handoff
 
 The [live Wokwi run](role%201/PHASE_4B_LIVE.md) followed the Phase 6 rehearsal. All 82 first-boot reports matched API history. Recovery took 3.766 seconds. Draining 60 queued reports took 298.5 seconds. The [Phase 5 record](PHASE5.md) confirms that both trials stopped after about 34 minutes. Neither duration passed. The entries below describe individual revisions.

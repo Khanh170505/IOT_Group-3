@@ -1,5 +1,16 @@
 # Shared by initialization, start and stop. Pin both project and files.
-if ($DemoStack -and $TestStack) { throw 'Choose one deployment.' }
+if ($TestStack -and (@($env:IAQ_PHASE4A, $env:IAQ_PHASE5, $env:IAQ_PHASE7) -eq '1').Count -gt 1) {
+    throw 'Choose only one test deployment.'
+}
+if ((@($DemoStack, $TestStack, $WokwiStack) -eq $true).Count -gt 1) { throw 'Choose one deployment.' }
+if ($WokwiStack) {
+    $project = 'iaq-p4b'
+    $privateDir = '.secrets'
+    $httpsPort = 28443
+    $mqttPort = 28883
+    $compose = @('compose','-p',$project,'-f','compose.yaml','-f','compose.wokwi.yaml','--env-file',"$privateDir/compose.env")
+    return
+}
 if ($DemoStack) {
     $project = 'iaq-p6'
     $privateDir = '.secrets/p6'
@@ -10,6 +21,7 @@ if ($DemoStack) {
 }
 $project = if ($TestStack) { 'iaq-test' } else { 'iaq-local' }
 if ($TestStack -and $env:IAQ_PHASE4A -ceq '1') { $project = 'iaq-p4a' }
+if ($TestStack -and $env:IAQ_PHASE7 -ceq '1') { $project = 'iaq-p7' }
 $privateDir = if ($TestStack) { '.secrets/test' } else { '.secrets' }
 $httpsPort = if ($TestStack) { 18443 } else { 8443 }
 $mqttPort = if ($TestStack) { 18883 } else { 8883 }

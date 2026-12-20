@@ -1,6 +1,23 @@
-# Phase 6 provisional simulator release
+# IAQ simulator release candidate
+
+The source manifest identifies the revision. [Role 1 verification](VERIFICATION.md) covers the combined backend and firmware. For an independent run, record the manifest revision, machine, source, start and end times, failures and evidence with each test in the [requirements matrix](role%202/REQUIREMENTS_MATRIX.md).
+
+Use a separate fresh folder for the [Wokwi integration test](role%201/PHASE_4B_LIVE.md#prepare-a-fresh-checkout). The demo instructions below use a different Compose project and ports. Do not run two clients with the same account against one broker. Keep private configuration on the receiving machine.
 
 Use this package for a local rehearsal. [Verification](VERIFICATION.md) records the developer checks. [Status](STATUS.md#integration-and-acceptance-checklist) lists the remaining gates. Keep the archive local until the team approves distribution.
+
+## Repeat the combined regression
+
+Use a fresh copy and an unused iaq-p7 project. Set `$env:IAQ_PHASE7 = '1'` in a new PowerShell session before following the [integration](README.md#integration-and-browser-checks) and [disruptive](README.md#disruptive-checks) checks. Keep that session for startup, testing and shutdown. This profile shares ports 18443 and 18883 with the standard test profile and uses .secrets/test in its own checkout. Do not combine phase flags or reuse another deployment's private files. Results go to evidence/iaq-p7.
+
+With the test services still running, use these additional checks. They interrupt this test broker and API. The restore check creates and removes a temporary database on the same engine. The login limit check runs last because it deliberately triggers the rate limit.
+
+~~~powershell
+python scripts/phase5.py precision burst malformed network
+python scripts/phase5_restore.py
+python scripts/phase5.py auth
+pwsh -NoProfile -File scripts/Stop-Local.ps1 -TestStack
+~~~
 
 ## Produce and check the archive
 

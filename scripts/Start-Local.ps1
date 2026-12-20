@@ -1,10 +1,10 @@
 #requires -Version 7.0
 [CmdletBinding()]
-param([switch]$DemoStack, [switch]$TestStack, [switch]$SkipBuild)
+param([switch]$WokwiStack, [switch]$DemoStack, [switch]$TestStack, [switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'LocalStack.ps1')
-& (Join-Path $PSScriptRoot 'Initialize-Local.ps1') -TestStack:$TestStack -DemoStack:$DemoStack
+& (Join-Path $PSScriptRoot 'Initialize-Local.ps1') -TestStack:$TestStack -DemoStack:$DemoStack -WokwiStack:$WokwiStack
 if ($LASTEXITCODE -ne 0) {
     throw 'Initialization failed.'
 }

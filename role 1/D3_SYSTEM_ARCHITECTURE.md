@@ -213,7 +213,7 @@ Existing unit, integration, persistence, timing and browser scripts are availabl
 - [Role 3](../ROLE_3_IMPLEMENTATION_GUIDE.md): actual firmware and gateway integration.
 - [Role 5](../ROLE_5_IMPLEMENTATION_GUIDE.md): independent acceptance and presentation.
 
-Publication of D3 does not close Wokwi end-to-end, independent Role 5 acceptance, real 24-hour/seven-day trials, cross-platform acceptance or external reproduction. Those conditions remain open until the corresponding runs are recorded.
+Role 1 [verified the Wokwi path](PHASE_4B_LIVE.md) and repeated it on the combined build. Independent Role 5 acceptance, the duration trials, cross-platform checks and external reproduction remain open.
 
 ## 14. Document maintenance
 

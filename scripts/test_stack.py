@@ -3,9 +3,14 @@
 import os
 from pathlib import Path
 
+if sum(os.getenv(key) == "1" for key in ("IAQ_PHASE4A", "IAQ_PHASE5", "IAQ_PHASE7")) > 1:
+    raise SystemExit("Choose only one test deployment.")
+
 ROOT = Path(__file__).resolve().parents[1]
 SECRETS = ROOT / ".secrets/test"
 PROJECT = "iaq-p4a" if os.getenv("IAQ_PHASE4A") == "1" else "iaq-test"
+if os.getenv("IAQ_PHASE7") == "1":
+    PROJECT = "iaq-p7"
 EVIDENCE = ROOT / "evidence" / PROJECT
 URL = "https://localhost:18443"
 MQTT_PORT = 18883

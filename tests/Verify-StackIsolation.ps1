@@ -1,15 +1,21 @@
 #requires -Version 7.0
-# Resolve both configurations without starting services or reading private files.
+# Resolve the selected configurations without starting services or reading private files.
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
-    foreach ($offset in 0,10000,30000) {
+    foreach ($offset in 0,10000,20000,30000) {
         $TestStack = $offset -eq 10000
+        $WokwiStack = $offset -eq 20000
         $DemoStack = $offset -eq 30000
         . ./scripts/LocalStack.ps1
-        $expected = if ($DemoStack) { 'iaq-p6' } elseif ($TestStack) { 'iaq-test' } else { 'iaq-local' }
+        $expected = if ($WokwiStack) { 'iaq-p4b' } elseif ($DemoStack) { 'iaq-p6' } elseif ($TestStack) { 'iaq-test' } else { 'iaq-local' }
         if ($TestStack -and $env:IAQ_PHASE4A -ceq '1') { $expected = 'iaq-p4a' }
+        if ($TestStack -and $env:IAQ_PHASE7 -ceq '1') { $expected = 'iaq-p7' }
         $directory = if ($DemoStack) { '.secrets/p6' } elseif ($TestStack) { '.secrets/test' } else { '.secrets' }
+        if ($TestStack -and $env:IAQ_PHASE5 -eq '1') {
+            $expected = 'iaq-p5'
+            $directory = '.secrets/p5'
+        }
         if ($compose[-1] -ne "$directory/compose.env") { throw "Wrong credentials for $expected" }
         $compose[-1] = '.env.example'
         $config = & docker @compose config --format json | ConvertFrom-Json
@@ -20,7 +26,9 @@ try {
         foreach ($name in 'backend','mosquitto') {
             $service = $config.services.$name
             $target = if ($name -eq 'backend') { 8443 } else { 8883 }
-            $published = $offset + $target
+            $published = if ($expected -eq 'iaq-p5') {
+                if ($name -eq 'backend') { 25443 } else { 25883 }
+            } else { $offset + $target }
             $guidePort = if ($name -eq 'backend') { $httpsPort } else { $mqttPort }
             if ($guidePort -ne $published) { throw "Wrong access guide port for $name" }
             $port = $service.ports[0]

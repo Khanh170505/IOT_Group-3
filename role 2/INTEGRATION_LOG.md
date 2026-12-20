@@ -2,7 +2,7 @@
 
 Updated: 18 December 2026
 Owner: Role 2 (Requirements and Integration)
-Status: Active working record — team names, target dates, and Wokwi gateway status pending.
+Status: Active working record — team names and target dates pending. Role 1 verified the Wokwi gateway on 20 December.
 
 > Note: Keep private credentials, cookies, tokens, and `.secrets/` contents out of this file.
 

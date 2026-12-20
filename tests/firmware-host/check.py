@@ -1,5 +1,6 @@
-"""Phase 4B host fixture. Only run against a dedicated iaq-p6 deployment."""
+"""Run the firmware host fixture on one dedicated deployment."""
 
+import argparse
 import base64
 import hashlib
 import json
@@ -15,10 +16,19 @@ import paho.mqtt.client as mqtt
 import requests
 from playwright.sync_api import sync_playwright
 
-origin = "https://localhost:38443"
+profiles = {
+    "iaq-p6": (38443, 38883, ".secrets/p6", None),
+    "iaq-p4b": (28443, 28883, ".secrets", "msedge"),
+    "iaq-p7": (18443, 18883, ".secrets/test", None),
+}
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--project", choices=profiles, default="iaq-p6")
+project = parser.parse_args().project
+https_port, mqtt_port, directory, channel = profiles[project]
+origin = f"https://localhost:{https_port}"
 prefix = "/api/devices/room-01"
-secret = json.loads(Path(".secrets/p6/credentials.json").read_text())
-ca = ".secrets/p6/ca.crt"
+secret = json.loads(Path(f"{directory}/credentials.json").read_text())
+ca = f"{directory}/ca.crt"
 http = requests.Session()
 http.verify = ca
 http.trust_env = False
@@ -33,7 +43,7 @@ client.on_subscribe = lambda *args: ready.set()
 
 def connect():
     ready.clear()
-    client.connect("localhost", 38883)
+    client.connect("localhost", mqtt_port)
     client.loop_start()
     client.subscribe([("iaq/v1/room-01/" + t, 1) for t in ("ack", "command")])
     assert ready.wait(5)
@@ -59,7 +69,7 @@ def sql(where):
         "from measurements where device_id='room-01' " + where + ") m"
     )
     rows = subprocess.check_output(
-        ["docker", "exec", "iaq-p6-postgres-1", "psql", "-U", "iaq", "-Atc", query],
+        ["docker", "exec", f"{project}-postgres-1", "psql", "-U", "iaq", "-Atc", query],
         text=True,
     )
     return [json.loads(row) for row in rows.splitlines()]
@@ -133,13 +143,14 @@ def status(expected=(0, 0)):
 def dashboard(report):
     with sync_playwright() as pw:
         public_key = subprocess.check_output(
-            ["openssl", "x509", "-in", ".secrets/p6/server.crt", "-pubkey", "-noout"]
+            ["openssl", "x509", "-in", f"{directory}/server.crt", "-pubkey", "-noout"]
         )
         der = subprocess.check_output(
             ["openssl", "pkey", "-pubin", "-outform", "DER"], input=public_key
         )
         pin = base64.b64encode(hashlib.sha256(der).digest()).decode()
         browser = pw.chromium.launch(
+            channel=channel,
             args=["--ignore-certificate-errors-spki-list=" + pin]
         )
         page = browser.new_page()
@@ -259,9 +270,9 @@ def check():
 
 if not __debug__:
     raise RuntimeError("Assertions must be enabled")
-for service, port in (("backend", 38443), ("mosquitto", 38883)):
+for service, port in (("backend", https_port), ("mosquitto", mqtt_port)):
     published = subprocess.check_output(
-        ["docker", "port", f"iaq-p6-{service}-1"], text=True
+        ["docker", "port", f"{project}-{service}-1"], text=True
     )
     assert published.strip().endswith(f"127.0.0.1:{port}")
 subprocess.run(

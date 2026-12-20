@@ -1,6 +1,6 @@
 # Indoor Air Quality — Group 3
 
-Simulation-only indoor air quality monitoring: temperature, humidity, estimated eCO2 and ENS160 AQI (1–5). The local MQTT publisher simulates device data; Mosquitto, the ASP.NET Core backend, PostgreSQL and the browser dashboard run as real services. Physical hardware is outside scope. The [firmware project](firmware/README.md) needs a working local Wokwi gateway. See [Phase 6 release and demo](RELEASE.md) for the provisional package and isolated rehearsal.
+Simulation-only indoor air quality monitoring: temperature, humidity, estimated eCO2 and ENS160 AQI (1–5). The local MQTT publisher simulates device data; Mosquitto, the ASP.NET Core backend, PostgreSQL and the browser dashboard run as real services. Physical hardware is outside scope. The [firmware project](firmware/README.md) needs a working local Wokwi gateway. See [Release candidate and demo](RELEASE.md) for the provisional package and isolated rehearsal.
 
 Start with [project status and ownership](STATUS.md), [verification results](VERIFICATION.md) and [D1 requirements](role%202/D1_REQUIREMENTS.md). The role guides below describe each teammate's work. Keep private credentials and raw test logs out of Git.
 
@@ -125,7 +125,7 @@ python tests/ui_polish_smoke.py
 python scripts/verify_timing.py
 ```
 
-The timing check needs about three uninterrupted minutes. Results go under `evidence/iaq-test/`. See the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md#4-reserve-devices-and-services) for device assignments.
+Allow just over six minutes for the timing check. Room 08 first answers status requests without sending measurements. After the reading becomes stale, the client goes silent for another 180 seconds. The check verifies a status timeout and preserves the active alert. Results go under `evidence/iaq-test/`. See the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md#4-reserve-devices-and-services) for device assignments.
 
 ### Disruptive checks
 
