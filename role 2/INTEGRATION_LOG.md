@@ -6,6 +6,10 @@ Status: Active working record — team names, target dates, and Wokwi gateway st
 
 > Note: Keep private credentials, cookies, tokens, and `.secrets/` contents out of this file.
 
+## Role 1 update, 20 December 2026
+
+The [live Wokwi trace](../role%201/PHASE_4B_LIVE.md) resolves the gateway blocker for Room 01 on the lead machine. Role 5 still needs to check the release independently. See [Phase 5](../PHASE5.md) for security, load and restore results. Both duration trials stopped early. The table below preserves the 18 December assessment.
+
 ## 1. Integration Checkpoints
 
 | Checkpoint | Owners (Names TBD) | Exit condition | Status | Evidence / Blocker |

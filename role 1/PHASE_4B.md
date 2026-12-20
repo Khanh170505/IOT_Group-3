@@ -10,7 +10,7 @@ I tested firmware commit `df7dfd6` on the Phase 5 timestamp fix `f9c20ed`, based
 
 PlatformIO 6.2.0, espressif32 6.9.0, Arduino framework 3.20017.241212, ArduinoJson 7.4.3 and MQTT 2.6.0 produced the BIN and ELF configured in wokwi.toml. Readelf confirmed ELF32 RISC-V. The build used 40,220 of 327,680 RAM bytes and 903,382 of 1,310,720 flash bytes. The ignored header selected the private room-01 account, public CA and port 28883. Keep that header and both outputs private.
 
-The [host driver](../tests/firmware-host/driver.cpp) compiles the same main.cpp with ArduinoJson and replaces the board, Wi-Fi, clock scheduling and MQTT library. It runs setup, loop, serial input, JSON, callback and queue code. The [test](../tests/firmware-host/check.py) checks the firmware source field and changes it from `wokwi` to `local-publisher` before sending packets through Paho. Mosquitto, ASP.NET, PostgreSQL and Edge ran locally. MQTT and HTTPS clients verified the private CA. Edge pinned the server public key. The host uses wall time for UTC and advances millis explicitly.
+The [host driver](../tests/firmware-host/driver.cpp) compiles the same main.cpp with ArduinoJson and replaces the board, Wi-Fi, clock scheduling and MQTT library. It runs setup, loop, serial input, JSON, callback and queue code. The [test](../tests/firmware-host/check_p4b.py) checks the firmware source field and changes it from `wokwi` to `local-publisher` before sending packets through Paho. Mosquitto, ASP.NET, PostgreSQL and Edge ran locally. MQTT and HTTPS clients verified the private CA. Edge pinned the server public key. The host uses wall time for UTC and advances millis explicitly.
 
 Only project `iaq-p4b` used this checkout's fresh credentials, network and named volumes. HTTPS and MQTT bound to loopback on 28443 and 28883. I used a private copy of the launcher settings because the stock scripts select iaq-local or iaq-test. SetupTool ran under SDK 10.0.202 in a local tools directory. The backend built in Docker. I stopped these three containers after testing and kept their volumes.
 
@@ -50,7 +50,7 @@ $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
 $env:PLATFORMIO_CORE_DIR = "$HOME\p4b-pio"
 .tools/venv/Scripts/python.exe -m platformio run -d firmware -j 4
 g++.exe -std=c++17 '-I.tools' '-Ifirmware/.pio/libdeps/esp32-c3-devkitm-1/ArduinoJson/src' tests/firmware-host/driver.cpp -o .tools/host.exe
-.tools/venv/Scripts/python.exe tests/firmware-host/check.py
+.tools/venv/Scripts/python.exe tests/firmware-host/check_p4b.py
 docker @stack stop
 ~~~
 

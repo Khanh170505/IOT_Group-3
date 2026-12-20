@@ -2,7 +2,7 @@
 
 Updated 20 December 2026 by Role 1. This is a provisional simulator build.
 
-The lecturer accepted simulator-only delivery, as confirmed by the Software Lead. Physical hardware and sensor validation are out of scope. See [D1 v1.1](role%202/D1_REQUIREMENTS.md) for requirements and [README](README.md) for setup.
+The lecturer accepted simulator-only delivery, as confirmed by the Software Lead. Physical hardware and sensor validation are out of scope. See [D1 v1.2](role%202/D1_REQUIREMENTS.md) for requirements and [README](README.md) for setup.
 
 ## Verification status
 
@@ -74,7 +74,7 @@ Role 1 later [verified Wokwi through the private gateway](role%201/PHASE_4B_LIVE
 - [x] The same report_id appears in Wokwi output, database/API and stored acknowledgement; a retry creates no duplicate row.
 - [ ] Normal/high/recovery/invalid/boundary cases work for each metric with the actual firmware.
 - [ ] Firmware disconnect/reconnect, lost acknowledgements, replay, overflow, reboot and status matching are tested independently.
-- [ ] Recovery within the required window is measured. The local publisher's reconnect attempts follow its measurement loop; a 60-second cadence does not establish a 30-second resume target.
+- [x] Wokwi delivery resumed in 3.766 seconds against the 30-second limit. The local publisher's reconnect attempts follow its measurement loop; a 60-second cadence does not establish a 30-second resume target.
 - [ ] Role 5 performs independent acceptance and records actual faults/results without treating author self-checks as independent evidence.
 - [ ] Role 5 records network loss, server restart, malformed input and a simultaneous load spike on the integrated version.
 - [x] A local PostgreSQL restore matched the six business tables and migration history.
