@@ -1,8 +1,8 @@
 # D3: system architecture
 
-Project: Indoor Air Quality Monitoring, Group 3. Owner: Role 1, Software lead. Edition: simulation-only. Reviewed on 06 December 2026.
+Project: Indoor Air Quality Monitoring, Group 3. Owner: Role 1, Software lead. Edition: simulation-only. Reviewed on 20 December 2026.
 
-This document describes the implemented server architecture and the planned firmware integration. It is a standalone D3 report for [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3). All project references below are in this repository.
+This document describes the implemented server architecture and the simulated firmware path. It is a standalone D3 report for [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3). All project references below are in this repository.
 
 ## 1. Scope and review status
 
@@ -10,9 +10,9 @@ The system handles temperature, humidity, estimated eCO2 and ENS160 AQI on a 1â€
 
 Physical hardware purchase, assembly, real sensor drivers, calibration and electrical validation are outside scope. Fan control, email notifications, predictive AI and a separate mobile application are not implemented.
 
-The server, dashboard, persistence and local test publisher exist. ESP32-C3/Wokwi firmware, its project configuration and accepted gateway connection remain Role 3 work. The local publisher must not be represented as completed Wokwi firmware.
+[ESP32-C3 firmware](../firmware/src/main.cpp) generates mock readings. It connects to Wokwi-GUEST, synchronizes UTC via NTP and uses the configured CA and device account to reach Mosquitto through a local gateway. The gateway and simulation run outside Docker. A build alone cannot confirm the route, trust chain or delivery timing.
 
-This review checked source, Compose/broker configuration, migrations and the SQL snapshot. Docker's Linux engine was unavailable during the review, so no new running-service, firmware or live-database acceptance is claimed. See [STATUS](../STATUS.md) for recorded source checks and open acceptance. The official rubric still needs Role 2's review.
+The [verification register](../VERIFICATION.md) distinguishes device results from server tests. The C# publisher and Python test clients use the same broker contract with source `local-publisher`. Firmware reports use `wokwi`. Broker access control relies on the authenticated device identity.
 
 ## 2. Architecture objectives and decisions
 
@@ -25,7 +25,7 @@ This review checked source, Compose/broker configuration, migrations and the SQL
 | Application stored ack | Confirm database commit; broker delivery confirmation alone does not establish storage |
 | Plain HTML/CSS/JavaScript dashboard | Serve UI assets with the API, use the browser directly and avoid a CDN dependency |
 | Mock device values | Exercise software scenarios reproducibly without physical sensor claims |
-| Separate local publisher | Develop/test the server before firmware is available and keep source labels explicit |
+| Separate local publisher | Exercise the server without a gateway and keep source labels explicit |
 
 The backend and local helper target .NET 10. The backend project references Npgsql/EF Core 10.0.4 and MQTTnet 4.3.7.1207. Compose specifies PostgreSQL 17 and Mosquitto 2 images. [global.json](../global.json) specifies the host SDK. These are configuration facts, not a cross-platform acceptance result.
 
@@ -34,11 +34,11 @@ The backend and local helper target .NET 10. The backend project references Npgs
 ```mermaid
 flowchart TD
     subgraph Devices["1. Device layer"]
-        W["ESP32-C3 in Wokwi: pending Role 3 firmware"]
+        W["ESP32-C3 in Wokwi"]
         P["Local C# publisher: existing server test helper"]
     end
     subgraph Connectivity["2. Connectivity layer"]
-        G["Local Wokwi gateway: access and route unverified"]
+        G["Wokwi gateway on host"]
         L["Host loopback and Docker bridge network"]
     end
     subgraph Services["3. Server layer"]
@@ -49,8 +49,8 @@ flowchart TD
     subgraph Application["4. Application layer"]
         B["Browser: static English dashboard"]
     end
-    W -.->|"planned MQTT/TLS route"| G
-    G -.-> M
+    W <-->|"MQTT/TLS"| G
+    G <--> L
     P <--> L
     L <--> M
     M <--> A
@@ -58,7 +58,9 @@ flowchart TD
     B <-->|"HTTPS: REST, cookie and CSRF"| A
 ```
 
-Dashed connections are planned firmware integration. Compose starts the three server services, not Wokwi. Mock firmware values bypass physical sensing/I2C unless Role 3 explicitly implements and verifies a simulated bus path.
+The diagram shows alternate producers. Stop one before connecting another with the same identity. Mock readings bypass physical sensors and I2C.
+
+The firmware targets one sample per 60 seconds and checks reconnect and retry timers at five-second intervals. It holds up to 60 unacknowledged reports in RAM. On overflow it drops the oldest and counts the discard. Restart clears RAM. A retry retains the original report ID and measurement time and marks replay. MQTT delivery alone cannot remove a report. The application must acknowledge storage for that device and report. Serial test commands can inject additional samples outside the regular cadence.
 
 ## 4. Components and source ownership
 
@@ -84,10 +86,12 @@ Role 1 owns server/dashboard/integration and D3. Role 4 owns persistence and [D5
 |---|---|---|
 | Browser on demo host | `https://localhost:8443/` | Secure session cookie, backend-served assets |
 | Local device helper | `localhost:8883` | One device account and the server CA |
-| Wokwi through a local gateway | Planned `host.wokwi.internal:8883` | Device-specific private configuration and CA; route requires verification |
+| Wokwi through a local gateway | `host.wokwi.internal:8883` | Device-specific private configuration and CA; route requires verification |
 | Backend container | HTTPS 8443 internally; MQTT host `mosquitto`; database host `postgres:5432` | DataProtection keys and mounted TLS files |
 | Mosquitto container | TLS 8883 internally | Broker persistence and read-only account/ACL/TLS mounts |
 | PostgreSQL container | Port 5432 on the Docker network only | `postgres-data` volume |
+
+The [Phase 6 demo](../RELEASE.md) uses project `iaq-p6`, HTTPS 38443, MQTT/TLS 38883 and `.secrets/p6/`. The isolated regression stack uses `iaq-test`, 18443, 18883 and `.secrets/test/`. The table shows the default deployment.
 
 Compose names the project `iaq-local` and uses bridge network `iaq`. Host bindings are `127.0.0.1:8443` and `127.0.0.1:8883`. PostgreSQL has no published host port. Other devices on the LAN do not automatically have access.
 
@@ -143,7 +147,7 @@ sequenceDiagram
 
 The accepted path above excludes malformed/conflicting reports, which receive no stored ack. The backend records receipt time separately from the original measurement time and proposed storage time.
 
-The acknowledgement sender runs separately from the MQTT receive callback through a bounded 256-entry channel. If publication fails or the ack channel is full, the stored row remains. A later device retry can recover the ack through duplicate recognition. The firmware must keep a report until the exact matching application ack arrives.
+The acknowledgement sender runs separately from the MQTT receive callback through a bounded 256-entry channel. If publication fails or the ack channel is full, the stored row remains. The server records storage time at PostgreSQL microsecond precision so duplicate acknowledgements return the same timestamp. A later device retry can recover a missed ack through duplicate recognition. The firmware must keep a report until the exact matching application ack arrives.
 
 ## 8. Latest values, alerts and thresholds
 
@@ -157,7 +161,7 @@ The firmware does not receive threshold-setting commands. Saved settings are con
 
 ## 9. Device status and liveness
 
-The operator requests status through the API. The backend stores a command UUID before publishing action=status to that device. Firmware replies with the same UUID, device identity, state, current buffer_size, discard_count and source.
+The operator requests status through the API. The backend stores a command UUID before publishing action=status to that device. The device queues up to 16 status requests and publishes outside the MQTT callback. A full queue logs the dropped request. Firmware replies with the same UUID, device identity, state, current buffer_size, discard_count and source.
 
 The first matching pending reply is accepted if received less than 15 seconds after request creation. An expired/unknown/wrong-device reply does not complete that request. If MQTT publication fails, the request is removed and the API returns a dependency error rather than an accepted phantom command.
 
@@ -191,7 +195,7 @@ These describe configured controls. Independent security acceptance is Role 5 wo
 | Duplicate ID, different immutable payload | Preserve original data; no stored ack for conflict |
 | Database transaction failure | No stored ack for uncommitted work; firmware retains the report |
 | Ack lost after commit | Same original retry is deduplicated and acknowledged again |
-| Broker connection loss | Backend retries its connection; firmware retry schedule remains Role 3's responsibility |
+| Broker connection loss | Backend retries its connection; firmware checks its reconnect timer |
 | Old/replayed backlog | Store eligible history, never roll latest backward or drive live streaks |
 | Backend restart | Apply migrations/seed, restore persistent state and resume MQTT subscriptions |
 | Stale/offline device | Show separate freshness/liveness and preserve active alerts |

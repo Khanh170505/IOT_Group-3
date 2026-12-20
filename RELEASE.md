@@ -1,0 +1,61 @@
+# Phase 6 provisional simulator release
+
+Use this package for a local rehearsal. [Verification](VERIFICATION.md) records the developer checks. [Status](STATUS.md#integration-and-acceptance-checklist) lists the remaining gates. Keep the archive local until the team approves distribution.
+
+## Produce and check the archive
+
+From a clean Git checkout run `python scripts/export_delivery.py`. The exporter reads HEAD, checks for generated credentials and private keys, and prints the archive name, file count and SHA-256. It excludes ignored files and raw evidence. Review committed changes for unrelated secrets as well. Compare the hash with the handoff before opening the archive. The embedded manifest identifies the commit. Repeating the export with the same Git tree, Python and compression library should give the same bytes. Container base tags and package downloads can change.
+
+In PowerShell 7 set `$zip` to the archive path. Use a fresh folder on a machine with the [required tools](README.md#requirements). Keep the extracted folder with its matching private configuration.
+
+```powershell
+Get-FileHash $zip -Algorithm SHA256
+if (Test-Path ./demo) { throw 'Choose an empty destination' }
+Expand-Archive -LiteralPath $zip -DestinationPath ./demo
+Set-Location ./demo
+$m = Get-Content ./source-manifest.json -Raw | ConvertFrom-Json
+$m.revision
+foreach ($f in $m.files) {
+    if ((Get-FileHash -LiteralPath $f.path -Algorithm SHA256).Hash -ne $f.sha256) { throw $f.path }
+}
+# If the pinned SDK is missing, run the next two lines.
+# ./scripts/Get-PortableTools.ps1 -SdkOnly
+# $env:PATH = "$PWD/.tools/dotnet;$env:PATH"
+pwsh -NoProfile -File tests/Verify-StackIsolation.ps1
+dotnet test tests/Iaq.Tests/Iaq.Tests.csproj
+dotnet run --project simulator/BufferChecks
+```
+
+## Start and rehearse
+
+Reserve project `iaq-p6` and loopback ports 38443 and 38883. Check for surviving project volumes and containers before first use. If occupied, use the original deployment folder or a fresh Docker engine. Never substitute another stack's credentials. Clear any inherited Compose password or authentication overrides before startup. Omission of `-DemoStack` targets the normal deployment.
+
+```powershell
+docker ps -a --filter label=com.docker.compose.project=iaq-p6
+docker volume ls --filter name=iaq-p6_
+pwsh -NoProfile -File scripts/Start-Local.ps1 -DemoStack
+python -m venv .venv
+$py = '.venv/Scripts/python.exe'
+& $py -m pip install -r tests/requirements.txt
+& $py -m playwright install chromium --only-shell
+& $py -c "import requests; r=requests.get('https://localhost:38443/healthz',verify='.secrets/p6/ca.crt',timeout=10); r.raise_for_status(); print(r.status_code)"
+& $py tests/browser_smoke.py --demo
+```
+
+The browser test uses Room 09 with default limits. Keep that identity free. It records nine checks and screenshots under `evidence/iaq-p6/<UTC>/`. Require a successful exit and all nine results. A failed run can leave a partial report. Check the original eCO2 limit after an interruption. The test uses a temporary browser context with a certificate exception and separately verifies HTTPS against the private CA. The normal integration and fault scripts target `iaq-test`. Do not run them as demo commands.
+
+1. Open https://localhost:38443/ using a browser profile that trusts the demo CA. Sign in privately using `.secrets/p6/ACCESS.md`. Keep the login and developer tools off the projector.
+2. Select Room 01. Identify the source as the local C# publisher. Explain estimated eCO2 in ppm and ENS160 AQI on the 1 to 5 scale. Run the following in the extracted root.
+
+```powershell
+$device = @('--port','38883','--secrets','.secrets/p6/credentials.json','--ca','.secrets/p6/ca.crt','--device','room-01')
+dotnet run --project simulator/Iaq.Publisher -- @device --scenario normal --count 2 --interval 5
+dotnet run --project simulator/Iaq.Publisher -- @device --scenario recovery --count 4 --interval 8
+dotnet run --project simulator/Iaq.Publisher -- @device --listen-only --listen-seconds 120
+```
+
+3. The two normal readings establish a baseline. Two highs should activate four alerts, then two normal readings should clear them. Show history, the source label and timestamps. This is accelerated. Omit the interval for 60-second sampling.
+4. During the listener window request status. Show the buffer and discard counts. Save a valid temporary threshold, reload to check persistence and restore the original. Show the Room 09 report ID and status UUID in the rehearsal JSON. The history table shows values and time. Its API response carries report IDs. The reconnect test resends an acknowledged report and checks one history record and an unchanged storage time.
+5. For [firmware](firmware/README.md), stop the Room 01 helper first. Use port 38883 with the Room 01 password and public CA from `.secrets/p6/`. Only identify a run as Wokwi after verifying the gateway and observing live firmware data. If unavailable, use the labeled publisher and disclose the missing device checks.
+
+Sign out. Stop with `pwsh -NoProfile -File scripts/Stop-Local.ps1 -DemoStack`. Keep the private folder and all three volumes together. Restart from the same folder with the start command above. If startup fails, check Docker Desktop, ports, CA expiry and the matching secrets before retrying. Inspect service status with `docker compose -p iaq-p6 -f compose.yaml -f compose.demo.yaml --env-file .secrets/p6/compose.env ps`. Keep logs private. Never print resolved Compose configuration or remove volumes during recovery.

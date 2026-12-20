@@ -1,6 +1,6 @@
 # Indoor Air Quality — Group 3
 
-Simulation-only indoor air quality monitoring: temperature, humidity, estimated eCO2 and ENS160 AQI (1–5). The local MQTT publisher simulates device data; Mosquitto, the ASP.NET Core backend, PostgreSQL and the browser dashboard run as real services. Physical hardware is outside scope. Wokwi firmware/gateway integration remains open.
+Simulation-only indoor air quality monitoring: temperature, humidity, estimated eCO2 and ENS160 AQI (1–5). The local MQTT publisher simulates device data; Mosquitto, the ASP.NET Core backend, PostgreSQL and the browser dashboard run as real services. Physical hardware is outside scope. The [firmware project](firmware/README.md) needs a working local Wokwi gateway. See [Phase 6 release and demo](RELEASE.md) for the provisional package and isolated rehearsal.
 
 Start with [project status and ownership](STATUS.md), [verification results](VERIFICATION.md) and [D1 requirements](role%202/D1_REQUIREMENTS.md). The role guides below describe each teammate's work. Keep private credentials and raw test logs out of Git.
 
@@ -24,7 +24,7 @@ Read your role guide after setup. Use the grading criteria in [Chapter 5, sectio
 | Role 1, Software lead | `role 1/` | [D3: system architecture](role%201/D3_SYSTEM_ARCHITECTURE.md) |
 | Role 4, Database and documentation | `role 4/` | [D5: database design](role%204/D5_DATABASE_DESIGN.md) |
 
-D3 describes components, deployment, interfaces, security and data flows. D5 documents the complete table dictionary, relationships, constraints/indexes, migrations, transactions and retention. Both were reviewed against the current source and SQL snapshot. They distinguish implemented design from pending firmware/acceptance. See the [verification register](VERIFICATION.md) for later live database and recovery checks.
+D3 describes components, deployment, interfaces, security and data flows. D5 documents the complete table dictionary, relationships, constraints/indexes, migrations, transactions and retention. Both were reviewed against the current source and SQL snapshot. They distinguish implemented design from pending acceptance checks. See the [verification register](VERIFICATION.md) for later live database and recovery checks.
 
 ## Requirements
 
@@ -182,16 +182,6 @@ The database tables are `devices`, `measurements`, `threshold_settings`, `alert_
 
 Use the [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) for MQTT topics, payloads, retry rules, HTTP requests and error responses. Role 2 maintains the contract with the implementation owners.
 
-### Role 3 implementation sequence
+### Verify simulated firmware
 
-1. Start the server and verify one C# publisher report, then stop that device's publisher.
-2. Verify Wokwi gateway/account access and the broker route. A public web gateway cannot reach this local deployment.
-3. Create an ESP32-C3 project under a proposed `firmware/` directory. That directory is not implemented yet.
-4. Synchronize UTC, verify TLS, authenticate and subscribe to ack/command.
-5. Send one current `source=wokwi` report. Match its ID across serial, stored ack, database/API and dashboard.
-6. Retry the same payload. Confirm one stored row and a duplicate ack.
-7. Implement independent sampling/reconnect timers, a bounded queue and exact-ID ack handling.
-8. Add status replies and deterministic normal/high/recovery/invalid scenarios.
-9. Test disconnect/reconnect, replay, lost ack, overflow, reboot, metric boundaries and device isolation with role 5.
-10. Deliver source, pinned build configuration, `diagram.json` and `wokwi.toml` with matching board/build paths. These files remain future outputs.
-11. Record actual tests and update README/STATUS with setup changes and limitations. Keep README, STATUS and all role guides consistent with the accepted implementation.
+Build the [existing ESP32-C3 project](firmware/README.md) with private settings for the selected deployment. Check gateway access and the loopback route first. Stop any publisher using the same identity. Match a `wokwi` report ID across serial, stored ack and API/database, then confirm the dashboard source and values. Retry the original report and verify one row and a duplicate ack. Record cadence, recovery, status, replay, overflow, reboot and metric boundaries against [D1](role%202/D1_REQUIREMENTS.md). Keep credentials, compiled firmware and raw logs private.

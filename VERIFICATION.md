@@ -2,6 +2,28 @@
 
 Role 1 maintains local results. Role 5 records independent runs separately. Update this register and [project status](STATUS.md) after each run or change to the tested software, configuration or acceptance criteria.
 
+## Phase 6 provisional candidate, 20 December 2026
+
+Role 1 ran local checks on Windows with PowerShell 7.6.9, .NET SDK 10.0.404, Docker Compose 5.5.1, PostgreSQL 17.12, Python 3.14.3, Paho 2.1.0, Requests 2.33.1 and Playwright 1.65.2. Use [the release runbook](RELEASE.md) to repeat the rehearsal. The archive manifest supplies its exact revision. Evidence below stays on the originating machine.
+
+### Revisions and scope
+
+- Phase 4A recorded the `cf5a9f6` baseline in `55c82b9`. It passed 24 unit, 8 integration with restart, 5 persistence and 12 browser checks. Offline and stale flags changed 179.74 seconds after client close with the active alert preserved. Those times predate the candidate changes. Phase 6 includes the SDK-only installer option from `5128a70`.
+- The Role 3 report at `cf5a9f6` had zero bytes. The earlier connectivity and scenario claims lack a trace there. The current firmware matches Phase 4B `df7dfd6`, including deferred status publishing, safe handling of an ack during publish and the lost-ack command. Phase 6 built it with placeholder credentials using PlatformIO 6.2.0, Espressif32 6.9.0, ArduinoJson 7.4.3 and MQTT 2.6.0. RAM usage was 40,220 bytes and flash usage was 901,982 bytes. See `.runtime/pio.log`.
+- The backend matches Phase 5 `f9c20ed`. Its first ack now uses PostgreSQL microsecond precision. Phase 5 also exercised a disposable restored database, authenticated reads, a new isolated MQTT write, malformed inputs, ten concurrent senders and broker partition recovery. The first network probe waited for socket closure and timed out. The delivery probe found no ack during the partition and recovered the same report in 3.26 seconds. See Phase 5 local restore, adverse and recovery logs. This was a separate database on the same Docker engine. The publisher includes queue logging from `2ea8bf3`. Phase-specific orchestration and trial scripts remain in their own branches to keep their deployment targets out of this demo.
+
+### Phase 6 runs
+
+The first clean export at `33850ce` initialized empty project volumes. Its 24 unit tests, buffer checks and four accelerated Room 01 C# reports passed. After incorporating the timestamp fix, Role 1 rebuilt the API and reran the extended Chromium test at `8db0cca`. All traffic used `local-publisher`.
+
+| UTC run on 20 December | Observation |
+|---|---|
+| 05:49:11, Room 09 | Nine browser checks passed. Report `verify-f327a5c352234874b5bb7b28efc7200c` reached visible display in 2.009 seconds. Reconnect and retry returned the same storage time and one history row. Alert counts were 0, 1, 1, 0. Settings saved and reverted. Status UUID `81b3f8f2-242d-4a83-8772-375c069e4538` matched MQTT. |
+| 05:49:59, Room 01 | The host fixture compiled the candidate main.cpp with ArduinoJson and substituted board, clock and transport adapters. Python relayed packets to real MQTT/TLS with the helper source label. After a simulated lost ack, `room-01-2CF84761-000002` matched one SQL row, API history, original and duplicate acks at 05:49:59.488556 UTC. Chromium displayed the history values. Two highs, invalid, malformed and two normal readings passed. Replay retained ID and time. Overflow reported 60 queued and 2 discarded, then 0 and 0 after process restart. |
+| 05:50:47, Room 09 and ten identities | All eight integration groups passed including conflicting reports and a retry after backend restart. A local adapter selected only the demo ports, CA, credentials and Compose project before invoking the integration suite with faults. |
+
+Find the browser and integration JSON under `output/demo/evidence/iaq-p6/20261220T054911Z/` and `20261220T055047Z/` respectively. The local fixture and trace are in `.runtime/host/` and `.runtime/host.log`. Host tests cannot establish board behaviour, Wokwi access, the 60-second cadence or 30-second firmware recovery. One browser latency sample cannot establish sustained performance. The 24-hour and seven-day gates require elapsed trials. No independent acceptance or external rebuild is claimed.
+
 ## Local results on 17 December 2026
 
 Both runs used Windows, PowerShell 7, .NET SDK 10.0.404, Docker Compose and simulated readings. The Python checks exercised the local broker, backend, database and dashboard. Neither run exercised Wokwi firmware or its gateway.
@@ -34,9 +56,9 @@ The server returned 400 for invalid limits and oversized pages, 401 for an unaut
 
 ## Database recovery drill
 
-On 17 December 2026, the [Role 4 recovery procedure](ROLE_4_IMPLEMENTATION_GUIDE.md#practice-backup-and-restore) restored an isolated test dump into a disposable PostgreSQL 17.12 container with networking disabled. Counts and sorted row checksums matched for 10 devices, 49 measurements, 10 threshold records, 40 alert states, 4 alert episodes, 3 status requests and 3 migration records. The temporary target was removed. The source deployment passed its health check after restart. Application checks against a restored copy remain pending.
+On 17 December 2026, the [Role 4 recovery procedure](ROLE_4_IMPLEMENTATION_GUIDE.md#practice-backup-and-restore) restored an isolated test dump into a disposable PostgreSQL 17.12 container with networking disabled. Counts and sorted row checksums matched for 10 devices, 49 measurements, 10 threshold records, 40 alert states, 4 alert episodes, 3 status requests and 3 migration records. The temporary target was removed. The source deployment passed its health check after restart. Phase 5 later exercised the application on a restored copy as described above.
 
-## Limits of the evidence
+## Limits of the 17 December evidence
 
 - The publisher checks cover queue overflow, repeated acknowledgements, duplicate reports, out-of-order acknowledgements and queue size. Firmware recovery within 30 seconds still needs a Wokwi run.
 - The ten-device check sent reports sequentially. Role 5 still needs a simultaneous load spike and evidence for all four adverse scenarios on the integrated version.
