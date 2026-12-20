@@ -3,10 +3,12 @@
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
-    foreach ($TestStack in @($false, $true)) {
+    foreach ($offset in 0,10000,30000) {
+        $TestStack = $offset -eq 10000
+        $DemoStack = $offset -eq 30000
         . ./scripts/LocalStack.ps1
-        $expected = if ($TestStack) { 'iaq-test' } else { 'iaq-local' }
-        $directory = if ($TestStack) { '.secrets/test' } else { '.secrets' }
+        $expected = if ($DemoStack) { 'iaq-p6' } elseif ($TestStack) { 'iaq-test' } else { 'iaq-local' }
+        $directory = if ($DemoStack) { '.secrets/p6' } elseif ($TestStack) { '.secrets/test' } else { '.secrets' }
         if ($compose[-1] -ne "$directory/compose.env") { throw "Wrong credentials for $expected" }
         $compose[-1] = '.env.example'
         $config = & docker @compose config --format json | ConvertFrom-Json
@@ -17,7 +19,7 @@ try {
         foreach ($name in 'backend','mosquitto') {
             $service = $config.services.$name
             $target = if ($name -eq 'backend') { 8443 } else { 8883 }
-            $published = if ($TestStack) { 10000 + $target } else { $target }
+            $published = $offset + $target
             $guidePort = if ($name -eq 'backend') { $httpsPort } else { $mqttPort }
             if ($guidePort -ne $published) { throw "Wrong access guide port for $name" }
             $port = $service.ports[0]

@@ -1,4 +1,7 @@
 .git
+firmware
+output
+.env.*
 .secrets
 .tools
 .runtime

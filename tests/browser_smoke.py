@@ -18,6 +18,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from test_stack import EVIDENCE, MQTT_PORT, SECRETS, URL
 from verify_integration import Device
 
+if sys.argv[1:] == ["--demo"]:
+    SECRETS = ROOT / ".secrets/p6"
+    EVIDENCE = ROOT / "evidence/iaq-p6"
+    URL = "https://localhost:38443"
+    MQTT_PORT = 38883
+elif sys.argv[1:]:
+    raise SystemExit("Usage: browser_smoke.py [--demo]")
+
 
 def main():
     secret = json.loads(
