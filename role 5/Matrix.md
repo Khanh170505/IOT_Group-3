@@ -4,12 +4,12 @@ Run IDs refer to 20 December 2026 UTC directories in evidence/iaq-test. Pass app
 
 | D1 | Action and acceptance criterion | Observation and evidence | Scope |
 |---|---|---|---|
-| AT1 | Generate all four values every 60 s in Wokwi | PlatformIO build passed. Demo used 10 s locally | Firmware run open |
+| AT1 | Generate all four values every 60 s in Wokwi | PlatformIO build passed. Demo used 10 s locally | Wokwi run in [supplement](Wokwi.md) |
 | AT2 | Repeat a report and reject conflicting data | One history row, duplicate flag on retry, no conflicting ACK. 061139Z | Pass for publisher |
 | AT3 | Match a report to the browser within 5 s | Room 09, 26.7 °C, 2.463324 s. 061227Z | Pass for one sample |
-| AT4 | Open and clear alerts after two consecutive samples | eCO₂ and AQI passed, including active state during settings changes. 061139Z | Other metric sequences open |
+| AT4 | Open and clear alerts after two consecutive samples | eCO₂ and AQI passed, including active state during settings changes. 061139Z | All four high and recovery states verified together in Wokwi. Individual boundaries open |
 | AT5 | Change valid limits, reject invalid ones, restore | Browser 061227Z and Newman verified persistence and restoration | Pass for tested changes |
-| AT6 | Correlate command and reply and check offline transition | 061139Z and 061227Z confirmed reply. See timing below | Firmware status open |
+| AT6 | Correlate command and reply and check offline transition | 061139Z and 061227Z confirmed reply. See timing below | Wokwi reply matched in supplement |
 | AT7 | Retry after outage without losing identity | 061154Z confirmed backend restart and retry. BufferChecks passed overflow and churn | Firmware overflow and reboot open |
 | AT8 | Enforce bounded history and retain live state during cleanup | 061139Z bounds, 061212Z retention fixtures, 061227Z chart | Full capacity open |
 | AT9 | Reject anonymous reads, missing CSRF and cross-device writes | Newman and 061212Z passed. Browser used temporary TLS exception with separate CA verification | Tested cases passed |

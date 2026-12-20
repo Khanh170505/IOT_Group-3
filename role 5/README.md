@@ -1,6 +1,6 @@
 # Group 3 testing and presentation
 
-Role 5 automated rerun on 20 December 2026, base cf5a9f6 plus the loopback fix in this branch. macOS arm64, Python 3.12, .NET SDK 10.0.405, Docker Desktop Linux containers. Codex executed the tests locally for Role 5. These results cover simulated traffic and real services. The ESP32-C3 firmware compiled with PlatformIO. Wokwi execution remains open.
+Role 5 automated rerun on 20 December 2026, base cf5a9f6 plus the loopback fix in this branch. macOS arm64, Python 3.12, .NET SDK 10.0.405, Docker Desktop Linux containers. Codex executed the tests locally for Role 5. These results cover simulated traffic and real services. The ESP32-C3 firmware compiled with PlatformIO. See [Wokwi acceptance](Wokwi.md) for the subsequent ESP32 run.
 
 ## Reproduce
 
