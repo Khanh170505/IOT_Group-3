@@ -1,8 +1,8 @@
 # D1: Indoor air-quality monitor requirements
 
-Version 1.1, 17 December 2026
+Version 1.2, 18 December 2026
 
-Owner: Role 2, Requirements and integration
+Owner: Role 2 - Quirin Maier, Requirements and integration
 
 Scope: The lecturer has accepted simulator-only delivery, as confirmed by the Software Lead.
 
@@ -49,16 +49,32 @@ The same dashboard supports mobile browsers. Email alerts, automatic ventilation
 |---|---|
 | OR1 | Sample and report on a fixed 60-second cycle. Preserve units: temperature in deg C, relative humidity in % RH, eCO2 in ppm and ENS160 AQI on its 1-5 scale. |
 | OR2 | Initial editable limits: temperature 18-30 deg C, humidity 30-70% RH, eCO2 upper limit 1,000 ppm and AQI upper limit 3. Display AQI 1-2 as Good, 3 as Medium and 4-5 as Poor. Values equal to a limit are normal. |
-| OR3 | Two consecutive fresh valid reports in breach activate an alert; two consecutive fresh valid normal reports clear it. Fresh reports must be valid, unreplayed, newer than the previous latest valid reading and between 90 seconds old and five seconds ahead at receipt, inclusive. Newly stored reports that fail these conditions reset pending counts and preserve active alerts. Exact duplicates leave counts unchanged. |
+| OR3 | Two consecutive fresh valid reports in breach activate an alert; two consecutive fresh valid normal reports clear it. Fresh reports must be valid, unreplayed, newer than the previous latest valid reading and between 90 seconds old and five seconds ahead at receipt, inclusive. Newly stored reports that fail these conditions, and rejected telemetry reaching ingestion for a known device, reset pending counts while preserving active alerts. Exact duplicates and conflicting retries leave pending counts unchanged. |
 | OR4 | Backend owns thresholds and alert evaluation. A valid limit change is saved and resets affected pending streaks. Existing active alerts persist until two fresh valid reports are normal under the new limits. Confirm settings via backend/dashboard; do not send threshold-setting commands to firmware. |
-| OR5 | Mark a device offline when contact is missing or at least 180 seconds old. Mark readings stale when the latest valid measurement is missing or at least 180 seconds old. Preserve active alerts. |
+| OR5 | Mark a device offline when last contact is missing or at least 180 seconds old. Mark readings stale when the latest valid measurement is missing or at least 180 seconds old. Status traffic or rejected telemetry from an identified device can refresh contact without clearing stale status. The device-list source comes from the latest valid measurement. Preserve active alerts. |
 | OR6 | Keep at most 60 unacknowledged reports in RAM. Drop the oldest on overflow and increment a session discard count. Restart clears the RAM queue and count, but not persisted history or saved thresholds. |
-| OR7 | A stored acknowledgement follows database commit. If an ack is lost, retry the same report identity. A stored duplicate is acknowledged without another measurement row or repeated alert transition. Firmware removes a report after its matching stored ack. |
-| OR8 | On recovery, drain buffered data at a modest rate while keeping the reporting schedule. Preserve original measurement timestamps, identify replay and prevent historical data from affecting live alert streaks or rolling latest values backwards. Delivery must resume within 30 seconds of restored broker connectivity. |
-| OR9 | Explicit device status requests use MQTT command/reply identities. Replies include device state, buffer size and session discard count. A request times out after 15 seconds without a matching reply. |
-| OR10 | Store UTC timestamps and display local time in Asia/Ho_Chi_Minh. Retain source/origin so synthetic readings cannot be presented as physical measurements. Current dashboard polling is about every two seconds; bounded history is requested separately. |
-| OR11 | Use one authenticated operator role, hashed credentials, restricted device identities/topics and externally configured secrets. Devices publish their own reports/status replies and subscribe to their own acknowledgements/commands. Default-deny unrelated topics. Browsers access the backend without broker credentials. Protect cookie-authenticated state changes against CSRF. |
+| OR7 | A stored acknowledgement follows database commit. Firmware removes only the exact matching pending report ID after receiving `status=stored` and handles duplicate or out-of-order acknowledgements. On retry, only `replayed` may change; all other fields remain immutable. An identical stored duplicate is acknowledged with its original storage time and no additional row or alert transition. Conflicting data under the same report ID leaves the original row unchanged and receives no stored acknowledgement. Use new boot identities to avoid reusing old report IDs. |
+| OR8 | On recovery, drain buffered data at a modest rate while keeping the 60-second reporting schedule. Preserve original measurement timestamps and mark retries with `replayed=true`. Latest readings never move backwards; a newer valid replayed report may advance latest but cannot drive live alert streaks. Interleaved replayed backlog may reset pending alert streaks. Delivery must resume within 30 seconds of restored broker connectivity. |
+| OR9 | Explicit device status requests use MQTT command/reply UUIDs and the `status` action only. Replies include a nonblank state (max. 96 characters), `buffer_size` in [0, 60], nonnegative `discard_count` since boot and source. Only the first matching reply for an unanswered command and device arriving strictly less than 15 seconds after request creation is accepted; later, unknown or mismatched replies are ignored. Status updates contact, not latest measurement time. |
+| OR10 | Store UTC timestamps (`T` separator with `Z` or `+00:00`) and display local time in Asia/Ho_Chi_Minh. Retain origin (`wokwi` or `local-publisher`) so synthetic readings are never presented as physical measurements. Current dashboard polling is about every two seconds; bounded history is requested separately. |
+| OR11 | Use one authenticated operator role with cookie sessions (no bearer token, eight-hour non-sliding expiry), hashed credentials and no broker credentials in browsers. Protect all state-changing API requests, including login and logout, with CSRF validation. Restrict MQTT clients to their own registered device topics with default-deny ACLs, `retain=false` and externally configured secrets. There is no HTTP telemetry write endpoint. |
 | OR12 | After setup, the local publisher and monitoring services must continue operating during internet loss while the local network, server and power remain available. Test broker and server outages separately under OR6 to OR8. |
+
+## Validation and interface constraints
+
+These quantitative bounds are aligned with [D6](D6_INTERFACE_SPECIFICATION.md). Exact topics, payloads, HTTP paths and error precedence are governed by D6.
+
+| Area | Constraint |
+|---|---|
+| Device identities | Registered as `room-01` to `room-10`. The broker uses the authenticated username as the effective client ID; do not run two clients on the same device account simultaneously. |
+| Telemetry structure | Exactly ten required case-sensitive `snake_case` fields, no extra fields, no quoted numbers and integer JSON tokens for integer fields. Payload max. 16 KiB; broker packet max. 20 KiB (firmware libraries may enforce a smaller buffer). |
+| MQTT delivery | All publications use `retain=false`; retained publications are rejected by the broker. The backend uses QoS 1; firmware QoS must be documented during integration. Broker PUBACK does not confirm database commit. |
+| Report identity & time | `report_id`: nonblank string, max. 96 characters, unique per device. `measured_at`: ISO 8601 UTC with `T` and `Z` or `+00:00`, at most five seconds ahead at receipt. |
+| Telemetry ranges | `temperature_c`: finite [-40, 85] deg C; `humidity_rh`: finite [0, 100] % RH; `eco2_ppm`: integer [400, 65000] ppm; `aqi`: integer [1, 5]; `valid`: boolean. Validly structured `valid=false` reports are stored and acknowledged without updating latest or alerts; malformed, out-of-range, retained or mismatched reports receive no stored ack. |
+| Threshold settings | All six fields required; minimums strictly below maximums; temperature and humidity finite within telemetry ranges; `eco2_max` and `aqi_max` integers within telemetry ranges. |
+| Login & rate limit | Username: non-whitespace character, max. 128 characters. Password: 1 to 1024 characters. Login allows five requests per remote IP per fixed one-minute window (successful logins count). |
+| History queries | Half-open UTC range (`from` inclusive, `to` exclusive), default last 24 hours, positive range max. seven days. `page` >= 1 (default 1); `pageSize` 1 to 500 (default 100); offset fits a signed 32-bit integer. Ordered by measurement time then database ID; may include invalid or replayed records. |
+| Alert queries | Returns all active alerts plus up to 500 recent episodes opened or closed in the last seven days, newest opening first. |
 
 ## Simulation and evidence rules
 
@@ -97,3 +113,11 @@ Physical procurement, assembly, electrical testing, sensor calibration and accur
 D5 documents database structure, storage constraints and retention. D6 specifies MQTT and HTTP interfaces, message formats, validation, errors, acknowledgements, retry behaviour and timing.
 
 Role 2 reviews the implemented interfaces with Roles 1 and 4 and publishes versioned D6 examples. Role 3 verifies Wokwi compatibility, including the gateway route and recovery timing. Role 5 uses the agreed examples to record acceptance results. Role 2 checks proposed requirement changes against D1 and updates the affected design documents and tests.
+
+## Version history
+
+| Version | Date | Author | Summary |
+|---|---|---|---|
+| 1.0 | 17 December 2026 | Role 2 | Baseline recreated from design review (FR1-FR6, NFR1-NFR5, OR1-OR12, AT1-AT10). |
+| 1.1 | 17 December 2026 | Role 2 | Aligned scope to approved simulator-only delivery and split AT10 into AT10.1-AT10.4. |
+| 1.2 | 18 December 2026 | Role 2 | Transferred quantitative validation, conflict, replay, status, auth and query bounds from D6 v0.1; flagged `OR3`/`OR8` edge cases for Role 1 confirmation. |
