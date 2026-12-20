@@ -8,7 +8,7 @@ Status: Active working record — team names and target dates pending. Role 1 ve
 
 ## Role 1 update, 20 December 2026
 
-The [live Wokwi summary](../VERIFICATION.md#combined-handoff) resolves the gateway blocker for Room 01 on the lead machine. Role 5 still needs to check the release independently. See [Phase 5](../PHASE5.md) for security, load and restore results. Both duration trials stopped early. The table below preserves the 18 December assessment.
+The [live Wokwi summary](../VERIFICATION.md#combined-handoff) resolves the gateway blocker for Room 01 on the lead machine. Role 5 still needs to check the release independently. See [developer verification](../VERIFICATION.md#phase-7-combined-release-check-20-december-2026) for security, load and restore results. Both duration trials stopped early. The table below preserves the 18 December assessment.
 
 ## 1. Integration Checkpoints
 

@@ -118,3 +118,23 @@ $env:PYTHONUTF8 = '1'
 ~~~
 
 Stop Wokwi, close its IDE window and confirm port 29417 is closed. Run pwsh -NoProfile -File scripts/Stop-Local.ps1 -WokwiStack to stop the test services.
+
+## Repeat the publisher trials
+
+Use a fresh dedicated checkout after the [regression checks](RELEASE.md#repeat-the-combined-regression). Reserve iaq-test exclusively. The publishers exercise the backend and do not establish firmware uptime. Keep Docker running and disable host sleep for the interval.
+
+~~~powershell
+pwsh -NoProfile -File scripts/Start-Local.ps1 -TestStack
+dotnet publish simulator/Iaq.Publisher -p:UseAppHost=false -o .runtime/trial
+docker build -t iaq-test-publisher:local -f simulator/Iaq.Publisher/Dockerfile .runtime/trial
+python scripts/start_trials.py
+~~~
+
+Room 01 sends 1,442 samples and Room 02 sends 10,082 at one-minute intervals. The observer samples stored IDs every minute. Wait at least one observation after the last acknowledgement. Run the report before stopping the entire project, including the observer.
+
+~~~powershell
+python scripts/report_trials.py
+docker compose -p iaq-test -f compose.yaml -f compose.test.yaml -f compose.trials.yaml --env-file .secrets/test/compose.env stop
+~~~
+
+Record elapsed time, interruptions, retries, delivery and manual interventions separately. Archive evidence/iaq-test/trials after shutdown before reusing the test deployment. Keep private credentials with their volumes.

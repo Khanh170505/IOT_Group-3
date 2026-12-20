@@ -20,7 +20,7 @@ Local records are in evidence/iaq-p7, evidence/iaq-p4b/20261220T074626Z and .run
 
 ## Combined handoff
 
-The live Wokwi run followed the Phase 6 rehearsal. All 82 first-boot reports matched API history. Recovery took 3.766 seconds. Draining 60 queued reports took 298.5 seconds. The [Phase 5 record](PHASE5.md) confirms that both trials stopped after about 34 minutes. Neither duration passed. The entries below describe individual revisions.
+The live Wokwi run followed the Phase 6 rehearsal. All 82 first-boot reports matched API history. Recovery took 3.766 seconds. Draining 60 queued reports took 298.5 seconds. Both publisher trials ran from 05:53:28 to 06:27:28 UTC on 20 December 2026. The observer stopped three seconds later. Neither trial completed its required duration. [Start a fresh trial interval](RELEASE.md#repeat-the-publisher-trials) for acceptance. The entries below describe individual revisions.
 
 ## Phase 6 provisional candidate, 20 December 2026
 

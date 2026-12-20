@@ -54,7 +54,7 @@ The six questions in section 2.2.11 are answered by the simulated route to a loc
 
 | Observed fault | Cause and correction | Retest and lesson |
 |---|---|---|
-| First and duplicate acknowledgement times differed | PostgreSQL kept microseconds. The backend now normalizes precision before producing the first timestamp. | Ten identical retry pairs in [Phase 5](../PHASE5.md). Test the serialized values across the database boundary. |
+| First and duplicate acknowledgement times differed | PostgreSQL kept microseconds. The backend now normalizes precision before producing the first timestamp. | Ten identical retry pairs in [developer verification](../VERIFICATION.md#phase-7-combined-release-check-20-december-2026). Test the serialized values across the database boundary. |
 | Restore comparison failed despite identical rows | Four episodes opened together. SQL permits any order within a tie. The test now checks descending time and matches tied rows by ID. | Restored API reads and the isolated write passed in Phase 7. Assert the specified order and compare every field. |
 
 ## Before scoring the report
