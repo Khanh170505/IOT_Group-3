@@ -219,7 +219,7 @@ Existing unit, integration, persistence, timing and browser scripts are availabl
 - [Role 3](../ROLE_3_IMPLEMENTATION_GUIDE.md): actual firmware and gateway integration.
 - [Role 5](../ROLE_5_IMPLEMENTATION_GUIDE.md): independent acceptance and presentation.
 
-Role 1 [verified the Wokwi path](../role%201/PHASE_4B_LIVE.md) and repeated it on the combined build. Independent Role 5 acceptance, the duration trials, cross-platform checks and external reproduction remain open.
+Role 1 [verified the Wokwi path](../VERIFICATION.md#combined-handoff) and repeated it on the combined build. Independent Role 5 acceptance, the duration trials, cross-platform checks and external reproduction remain open.
 
 ## 14. Document maintenance
 

@@ -10,7 +10,7 @@ See the [submission index](Deliverable%20Submissions/README.md) for current owne
 
 [Local verification](VERIFICATION.md) records the 17 December developer runs and the Phase 6 rehearsal. The 19 December status entry claimed Wokwi connectivity and six passing scenarios. The cited report at `cf5a9f6` was empty. Those claims cannot establish acceptance. Phase 6 built the revised firmware, exercised its logic in a host fixture and passed eight integration and nine browser checks. Phase 5 verified application reads and an isolated write on a restored copy on the same Docker engine. See the [release runbook](RELEASE.md).
 
-Role 1 later [verified Wokwi through the private gateway](role%201/PHASE_4B_LIVE.md). All 82 first-boot reports matched authenticated history. [Phase 5](PHASE5.md) stopped both trials after about 34 minutes. Neither duration was verified.
+Role 1 later [verified Wokwi through the private gateway](VERIFICATION.md#combined-handoff). All 82 first-boot reports matched authenticated history. [Phase 5](PHASE5.md) stopped both trials after about 34 minutes. Neither duration was verified.
 
 **Pending.** Independent Role 5 verification, adverse scenarios on the final integrated system, separate-engine recovery, the 24-hour run, the seven-day trial and another team's rebuild remain open. See the [acceptance checklist](#integration-and-acceptance-checklist).
 

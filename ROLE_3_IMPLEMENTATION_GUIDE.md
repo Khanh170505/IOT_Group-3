@@ -52,7 +52,7 @@ Read these files before writing the transport or payload code:
 
 Use IOT_Group-3 as the only project repository. Every required project input is in its README, STATUS, D6 or source. This guide is included at the repository root and also contains the payloads and implementation steps below. No separate contract or design file must be obtained from another repository.
 
-The repository contains README.md, STATUS.md and guides for roles 2, 3 and 5. Read README for setup and D6 for the current contract; use STATUS to track implementation and acceptance. Coordinate interface decisions with the [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) and independent verification with the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md). Private credentials and CA files are generated locally. The firmware and D4 are in the package. Use the [live verification procedure](role%201/PHASE_4B_LIVE.md#prepare-a-fresh-checkout) for a fresh run.
+The repository contains README.md, STATUS.md and guides for roles 2, 3 and 5. Read README for setup and D6 for the current contract; use STATUS to track implementation and acceptance. Coordinate interface decisions with the [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) and independent verification with the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md). Private credentials and CA files are generated locally. The firmware and D4 are in the package. Use the [live verification procedure](RELEASE.md#live-wokwi-checks) for a fresh run.
 
 Confirm these inputs with Role 1 before the first connection:
 

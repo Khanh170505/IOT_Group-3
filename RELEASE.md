@@ -2,7 +2,7 @@
 
 The source manifest identifies the revision. [Role 1 verification](VERIFICATION.md) covers the combined backend and firmware. For an independent run, record the manifest revision, machine, source, start and end times, failures and evidence with each test in the [requirements matrix](role%202/REQUIREMENTS_MATRIX.md).
 
-Use a separate fresh folder for the [Wokwi integration test](role%201/PHASE_4B_LIVE.md#prepare-a-fresh-checkout). The demo instructions below use a different Compose project and ports. Do not run two clients with the same account against one broker. Keep private configuration on the receiving machine.
+Use a separate fresh folder for the [Wokwi integration test](#live-wokwi-checks). The demo instructions below use a different Compose project and ports. Do not run two clients with the same account against one broker. Keep private configuration on the receiving machine.
 
 Use this package for a local rehearsal. [Verification](VERIFICATION.md) records the developer checks. [Status](STATUS.md#integration-and-acceptance-checklist) lists the remaining gates. Keep the archive local until the team approves distribution.
 
@@ -95,3 +95,26 @@ The driver substitutes board interfaces and advances a test clock. Python relays
 ## Shutdown and recovery
 
 Sign out. Stop with `pwsh -NoProfile -File scripts/Stop-Local.ps1 -DemoStack`. Keep the private folder and all three volumes together. Restart from the same folder with the start command above. If startup fails, check Docker Desktop, ports, CA expiry and the matching secrets before retrying. Inspect service status with `docker compose -p iaq-p6 -f compose.yaml -f compose.demo.yaml --env-file .secrets/p6/compose.env ps`. Keep logs private. Never print resolved Compose configuration or remove volumes during recovery.
+
+## Live Wokwi checks
+
+Use a fresh checkout on a trusted network with no existing iaq-p4b deployment. From its root run these commands with PowerShell 7 and Python 3.11.
+
+~~~powershell
+pwsh -NoProfile -File scripts/Start-Local.ps1 -WokwiStack
+python -m venv .tools/venv
+.tools/venv/Scripts/python.exe -m pip install pyserial requests playwright
+~~~
+
+Follow the [firmware setup](firmware/README.md) using the generated room-01 credentials, CA and MQTT port 28883. Set rfc2217ServerPort = 29417 under [wokwi] in the local firmware/wokwi.toml. The serial port can listen on all interfaces. Use a licensed gateway, Edge and OpenSSL. Keep the binary private.
+
+Reserve room-01, start a fresh simulation with default thresholds and wait for the first stored acknowledgement. With fewer than 400 readings today, run the [test stages](tests/wokwi/live.py) consecutively. They write measurements and trigger alerts. Allow about five minutes for backlog replay.
+
+~~~powershell
+$env:PYTHONUTF8 = '1'
+.tools/venv/Scripts/python.exe tests/wokwi/live.py trace
+.tools/venv/Scripts/python.exe tests/wokwi/live.py fault
+.tools/venv/Scripts/python.exe tests/wokwi/live.py drain
+~~~
+
+Stop Wokwi, close its IDE window and confirm port 29417 is closed. Run pwsh -NoProfile -File scripts/Stop-Local.ps1 -WokwiStack to stop the test services.

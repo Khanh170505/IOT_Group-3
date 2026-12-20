@@ -6,7 +6,7 @@ Use this guide to prepare acceptance cases, run the existing checks, build the P
 
 ## What to do first
 
-Reserve the isolated deployment. Read the [verification register](VERIFICATION.md) and independently repeat the source, integration, persistence, browser and timing checks in section 6. Record your revision and results separately. Start the Postman collection using [D6](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) now. Repeat the [live Wokwi checks](role%201/PHASE_4B_LIVE.md#prepare-a-fresh-checkout) yourself. Follow the [submission index](Deliverable%20Submissions/README.md) for final ownership and evidence.
+Reserve the isolated deployment. Read the [verification register](VERIFICATION.md) and independently repeat the source, integration, persistence, browser and timing checks in section 6. Record your revision and results separately. Start the Postman collection using [D6](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) now. Repeat the [live Wokwi checks](RELEASE.md#live-wokwi-checks) yourself. Follow the [submission index](Deliverable%20Submissions/README.md) for final ownership and evidence.
 
 ## What you must deliver
 

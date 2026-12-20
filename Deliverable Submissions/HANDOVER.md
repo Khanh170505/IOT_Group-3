@@ -18,7 +18,7 @@ For a first measurement, leave the services running and start the helper in a se
 dotnet run --project simulator/Iaq.Publisher -- --device room-01 --scenario normal --count 3
 ~~~
 
-Confirm at least one stored acknowledgement and the same room, time and values on the dashboard. The source should be Local publisher. For firmware proof use the [separate Wokwi setup](../role%201/PHASE_4B_LIVE.md#prepare-a-fresh-checkout) in its own folder. It needs the IDE, gateway and a private firmware build. Record which path ran. The one-command claim covers the service stack only.
+Confirm at least one stored acknowledgement and the same room, time and values on the dashboard. The source should be Local publisher. For firmware proof use the [separate Wokwi setup](../RELEASE.md#live-wokwi-checks) in its own folder. It needs the IDE, gateway and a private firmware build. Record which path ran. The one-command claim covers the service stack only.
 
 Stop the helper and run `pwsh -NoProfile -File ./scripts/Stop-Local.ps1` in the original folder. Keep the private folder with the persistent volumes. Never reset a receiver's data to work around a startup error.
 
