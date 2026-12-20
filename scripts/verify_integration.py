@@ -58,7 +58,9 @@ class Device:
         self.client.tls_set_context(ssl.create_default_context(cafile=str(ca)))
         self.client.on_connect = self.on_connect
         self.client.on_message = self.on_message
-        self.client.connect(host, port, 30)
+        # Compose binds the test broker to IPv4 loopback only.
+        loopback = "127.0.0.1" if host == "localhost" else ""
+        self.client.connect(loopback or host, port, 30, bind_address=loopback)
         self.client.loop_start()
         if not self.ready.wait(10):
             raise AssertionError(f"MQTT connect timed out: {identity}")

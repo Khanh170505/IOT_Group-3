@@ -1,0 +1,516 @@
+{
+  "info": {
+    "name": "Airspace | Role 5",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Healthy dependencies",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/healthz",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Healthy dependencies\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.database && j.mqtt).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Anonymous session",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/session",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Anonymous session\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.authenticated === false && !!j.csrf_token).to.be.true;pm.variables.set(\"csrf\",j.csrf_token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private devices",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Private devices\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operator login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/login",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"{{username}}\",\"password\":\"{{password}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Operator login\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.authenticated).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/session",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Refresh token\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.authenticated === true && !!j.csrf_token).to.be.true;pm.variables.set(\"csrf\",j.csrf_token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ten rooms",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Ten rooms\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.length===10).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Latest response",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-05/latest",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Latest response\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.device_id===\"room-05\" && Array.isArray(j.active_alerts)).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bounded history",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-05/history?pageSize=2",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Bounded history\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.items.length<=2).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject oversized page",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-05/history?pageSize=501",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Reject oversized page\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Alert episodes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-05/alerts",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Alert episodes\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(Array.isArray(j.history)).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown device",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-99/latest",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Unknown device\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Save original",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-05/settings",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Save original\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(Number.isFinite(j.eco2_max)).to.be.true;pm.variables.set(\"saved\",JSON.stringify(j)); pm.variables.set(\"changed\",JSON.stringify({...j,eco2_max:j.eco2_max===1100?1200:1100})); pm.variables.set(\"invalid\",JSON.stringify({...j,aqi_max:99})); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing token",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/devices/room-05/settings",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{changed}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Missing token\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid threshold",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/devices/room-05/settings",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{invalid}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Invalid threshold\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Change threshold",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/devices/room-05/settings",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{changed}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Change threshold\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.eco2_max===JSON.parse(pm.variables.get(\"changed\")).eco2_max).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm change",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-05/settings",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Confirm change\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.eco2_max===JSON.parse(pm.variables.get(\"changed\")).eco2_max).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Restore limits",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/devices/room-05/settings",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{saved}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Restore limits\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify restoration",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-05/settings",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Verify restoration\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(_.isEqual(j,JSON.parse(pm.variables.get(\"saved\")))).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Request status",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/devices/room-05/status",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Request status\", function () { pm.response.to.have.status(202); const j=pm.response.json(); pm.expect(!!j.command_id).to.be.true;pm.variables.set(\"command\",j.command_id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Match command",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices/room-05/status/{{command}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Match command\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.command_id===pm.variables.get(\"command\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/logout",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Logout\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(!j.authenticated).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Session closed",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/session",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Session closed\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j.authenticated === false && !!j.csrf_token).to.be.true;pm.variables.set(\"csrf\",j.csrf_token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Access revoked",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/devices",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Access revoked\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
