@@ -8,6 +8,8 @@ The lecturer accepted simulator-only delivery, as confirmed by the Software Lead
 
 [Local verification](VERIFICATION.md) records the 17 December developer runs and the Phase 6 rehearsal. The 19 December status entry claimed Wokwi connectivity and six passing scenarios. The cited report at `cf5a9f6` was empty. Those claims cannot establish acceptance. Phase 6 built the revised firmware, exercised its logic in a host fixture and passed eight integration and nine browser checks. Phase 5 verified application reads and an isolated write on a restored copy on the same Docker engine. See the [release runbook](RELEASE.md).
 
+Phase 5 started the two duration trials on 20 December at 05:53:28 UTC. Initial samples cannot establish either duration.
+
 **Pending.** Independent Role 5 verification, adverse scenarios on the final integrated system, separate-engine recovery, the 24-hour run, the seven-day trial and another team's rebuild remain open. See the [acceptance checklist](#integration-and-acceptance-checklist).
 
 ## Implemented
@@ -77,6 +79,7 @@ The lecturer accepted simulator-only delivery, as confirmed by the Software Lead
 - [ ] Role 5 records network loss, server restart, malformed input and a simultaneous load spike on the integrated version.
 - [x] A local PostgreSQL restore matched the six business tables and migration history.
 - [ ] Roles 1 and 4 verify service health and API results against a restored copy on a separate engine.
+- [ ] Verify local delivery, storage and dashboard updates with internet disconnected and local connectivity intact.
 - [ ] Role 5 records a continuous 24-hour run without manual restart and identifies the simulated source.
 - [ ] Role 5 completes a seven-day trial with delivery rate, longest uninterrupted run and intervention count.
 - [ ] Another group follows README and reproduces the accepted system with its own credentials/certificates.

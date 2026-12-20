@@ -58,4 +58,23 @@ dotnet run --project simulator/Iaq.Publisher -- @device --listen-only --listen-s
 4. During the listener window request status. Show the buffer and discard counts. Save a valid temporary threshold, reload to check persistence and restore the original. Show the Room 09 report ID and status UUID in the rehearsal JSON. The history table shows values and time. Its API response carries report IDs. The reconnect test resends an acknowledged report and checks one history record and an unchanged storage time.
 5. For [firmware](firmware/README.md), stop the Room 01 helper first. Use port 38883 with the Room 01 password and public CA from `.secrets/p6/`. Only identify a run as Wokwi after verifying the gateway and observing live firmware data. If unavailable, use the labeled publisher and disclose the missing device checks.
 
+## Optional host firmware rehearsal
+
+Reserve Room 01 with default limits and fewer than 100 recent rows. Stop its publisher. This writes test history. Use a C++17 compiler, OpenSSL, the Python environment above and ArduinoJson 7.4.3 headers. Set `$headers` to the ArduinoJson src directory, for example under `firmware/.pio/libdeps/esp32-c3-devkitm-1/ArduinoJson/src` after a PlatformIO build. Run from the extracted root.
+
+```powershell
+New-Item -ItemType Directory -Force .tools/host-include | Out-Null
+foreach ($name in 'Arduino','WiFi','WiFiClientSecure','MQTT') {
+    New-Item -ItemType File -Force ".tools/host-include/$name.h" | Out-Null
+}
+Copy-Item firmware/include/secrets.h.example .tools/host-include/secrets.h
+g++.exe -std=c++17 "-I$headers" '-I.tools/host-include' tests/firmware-host/driver.cpp -o .tools/host.exe
+if ($LASTEXITCODE) { throw 'Host build failed' }
+& $py tests/firmware-host/check.py
+```
+
+The driver substitutes board interfaces and advances a test clock. Python relays its packets with source `local-publisher`. Expect the inline ack test, a single stored row despite retry, a matching dashboard time, alert recovery, replay, overflow and process restart. This run cannot measure ESP32 timing.
+
+## Shutdown and recovery
+
 Sign out. Stop with `pwsh -NoProfile -File scripts/Stop-Local.ps1 -DemoStack`. Keep the private folder and all three volumes together. Restart from the same folder with the start command above. If startup fails, check Docker Desktop, ports, CA expiry and the matching secrets before retrying. Inspect service status with `docker compose -p iaq-p6 -f compose.yaml -f compose.demo.yaml --env-file .secrets/p6/compose.env ps`. Keep logs private. Never print resolved Compose configuration or remove volumes during recovery.
