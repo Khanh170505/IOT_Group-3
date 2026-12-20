@@ -18,7 +18,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from test_stack import EVIDENCE, MQTT_PORT, SECRETS, URL
 from verify_integration import Device
 
-if sys.argv[1:] == ["--demo"]:
+DEMO = sys.argv[1:] == ["--demo"]
+if DEMO:
     SECRETS = ROOT / ".secrets/p6"
     EVIDENCE = ROOT / "evidence/iaq-p6"
     URL = "https://localhost:38443"
@@ -71,7 +72,8 @@ def main():
             results.append({"name": "login_real_api_current", "status": "passed"})
 
             report = device.report(temperature_c=26.7)
-            device.stored(report)
+            ack = device.stored(report)
+            assert ack["status"] == "stored" and not ack["duplicate"]
             expect(page.locator("#value-temperature")).to_have_text(
                 "26.7", timeout=6000
             )
@@ -97,6 +99,27 @@ def main():
                 }
             )
 
+            if DEMO:
+                device.close()
+                device = Device("room-09", credentials["room-09"], ca, "localhost", MQTT_PORT)
+                retry = device.stored(dict(report, replayed=True))
+                assert retry["duplicate"] and retry["report_id"] == ack["report_id"]
+                assert retry["stored_at"] == ack["stored_at"]
+                history = page.evaluate(
+                    "async () => (await fetch('/api/devices/room-09/history?pageSize=50')).json()"
+                )
+                assert sum(row["report_id"] == ack["report_id"] for row in history["items"]) == 1
+                results.append({"name": "reconnect_duplicate", "status": "passed",
+                                "report_id": ack["report_id"], "stored_at": ack["stored_at"]})
+                for index, (temperature, count) in enumerate([(35, 0), (36, 1), (24, 1), (25, 0)]):
+                    device.stored(device.report(temperature_c=temperature))
+                    expect(page.locator("#value-temperature")).to_have_text(str(temperature), timeout=8000)
+                    expect(page.locator("#alert-count")).to_have_text(str(count))
+                    if index == 1:
+                        page.screenshot(path=str(directory / "active-alert.png"), full_page=True)
+                results.append({"name": "two_breaches_two_normal", "status": "passed",
+                                "active_counts": [0, 1, 1, 0]})
+
             page.locator("#history-refresh").click()
             page.locator("details summary").click()
             expect(page.locator("#history-table tr").first).to_be_visible()
@@ -119,11 +142,16 @@ def main():
                 {"name": "settings_csrf_saved_and_restored", "status": "passed"}
             )
 
-            page.locator("#status-button").click()
+            with page.expect_response(lambda r: r.url.endswith("/room-09/status")
+                                      and r.request.method == "POST") as response:
+                page.locator("#status-button").click()
+            command_id = response.value.json()["command_id"]
             expect(page.locator("#status-detail")).to_be_visible(timeout=15000)
             expect(page.locator("#buffer-size")).to_have_text("0 / 60 reports")
             expect(page.locator("#discard-count")).to_contain_text("0")
-            results.append({"name": "status_mqtt_reply_visible", "status": "passed"})
+            assert any(c["command_id"] == command_id for c in device.commands)
+            results.append({"name": "status_mqtt_reply_visible", "status": "passed",
+                            "command_id": command_id})
             page.screenshot(
                 path=str(directory / "dashboard-desktop.png"), full_page=True
             )
