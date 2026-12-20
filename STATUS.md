@@ -8,7 +8,7 @@ The lecturer accepted simulator-only delivery, as confirmed by the Software Lead
 
 [Local verification](VERIFICATION.md) records the 17 December developer runs and the Phase 6 rehearsal. The 19 December status entry claimed Wokwi connectivity and six passing scenarios. The cited report at `cf5a9f6` was empty. Those claims cannot establish acceptance. Phase 6 built the revised firmware, exercised its logic in a host fixture and passed eight integration and nine browser checks. Phase 5 verified application reads and an isolated write on a restored copy on the same Docker engine. See the [release runbook](RELEASE.md).
 
-Phase 5 started the two duration trials on 20 December at 05:53:28 UTC. Initial samples cannot establish either duration.
+Role 1 later [verified Wokwi through the private gateway](role%201/PHASE_4B_LIVE.md). All 82 first-boot reports matched authenticated history. [Phase 5](PHASE5.md) stopped both trials after about 34 minutes. Neither duration was verified.
 
 **Pending.** Independent Role 5 verification, adverse scenarios on the final integrated system, separate-engine recovery, the 24-hour run, the seven-day trial and another team's rebuild remain open. See the [acceptance checklist](#integration-and-acceptance-checklist).
 
@@ -30,7 +30,7 @@ Phase 5 started the two duration trials on 20 December at 05:53:28 UTC. Initial 
 
 - ESP32-C3 Wokwi firmware implemented under `firmware/` (`platformio.ini`, `wokwi.toml`, `diagram.json`, `include/secrets.h.example`, `src/main.cpp`, `README.md`).
 - Wi-Fi (`Wokwi-GUEST`), NTP UTC sync, MQTT over TLS (`host.wokwi.internal:8883`) configured with `ca.crt`, unique `report_id` generation and bounded in-memory queue (`MAX_QUEUE_SIZE = 60`).
-- See the verification register for device coverage and open gateway checks.
+- See the verification register for device coverage and the live gateway trace.
 
 ### Role 4 — Database and documentation
 
@@ -47,7 +47,7 @@ Phase 5 started the two duration trials on 20 December at 05:53:28 UTC. Initial 
 
 | Role | Work still needed |
 |---|---|
-| 1 — Software lead | Integrate role 3 firmware against the real broker/API; resolve defects from independent tests; verify delivery/recovery with actual firmware; support external reproduction and accepted-version release |
+| 1 — Software lead | Retest the combined release, resolve independent test findings and support external reproduction |
 | 2 — Requirements and integration | Follow ROLE_2_IMPLEMENTATION_GUIDE.md; review D6 against the source, maintain the requirements/acceptance matrix, confirm instructor submission requirements and coordinate integration; maintain D1 and finalize D6 |
 | 3 — Simulation and firmware | Verify gateway and recovery on the candidate, review [D2](role%203/D2_BILL_OF_MATERIALS.md) and deliver D4 if required by the team; support Role 5 independent verification |
 | 4 — Database and documentation | Follow the [Role 4 guide](ROLE_4_IMPLEMENTATION_GUIDE.md). Cross-check actual firmware report IDs/timestamps/values against stored records; maintain the available D5, README, STATUS and database/schema.sql after agreed changes; verify backup/restore and setup on a receiving machine; finalize submission-format D3/D5 and handoff material against the accepted version |
@@ -71,7 +71,7 @@ Phase 5 started the two duration trials on 20 December at 05:53:28 UTC. Initial 
 - [ ] In week 12, Role 2 coordinates the team self-assessment against [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view). Record evidence and gaps for each criterion, then review the assessment for Exercise 5.3.
 - [ ] Role 2 reviews and finalizes the implemented MQTT/HTTP behavior and requirements matrix.
 - [ ] Role 3 verifies gateway access/licensing and MQTT/TLS connectivity; no gateway entitlement is assumed.
-- [ ] The same report_id appears in Wokwi output, database/API and stored acknowledgement; a retry creates no duplicate row.
+- [x] The same report_id appears in Wokwi output, database/API and stored acknowledgement; a retry creates no duplicate row.
 - [ ] Normal/high/recovery/invalid/boundary cases work for each metric with the actual firmware.
 - [ ] Firmware disconnect/reconnect, lost acknowledgements, replay, overflow, reboot and status matching are tested independently.
 - [ ] Recovery within the required window is measured. The local publisher's reconnect attempts follow its measurement loop; a 60-second cadence does not establish a 30-second resume target.

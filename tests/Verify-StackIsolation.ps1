@@ -8,6 +8,7 @@ try {
         $DemoStack = $offset -eq 30000
         . ./scripts/LocalStack.ps1
         $expected = if ($DemoStack) { 'iaq-p6' } elseif ($TestStack) { 'iaq-test' } else { 'iaq-local' }
+        if ($TestStack -and $env:IAQ_PHASE4A -ceq '1') { $expected = 'iaq-p4a' }
         $directory = if ($DemoStack) { '.secrets/p6' } elseif ($TestStack) { '.secrets/test' } else { '.secrets' }
         if ($compose[-1] -ne "$directory/compose.env") { throw "Wrong credentials for $expected" }
         $compose[-1] = '.env.example'

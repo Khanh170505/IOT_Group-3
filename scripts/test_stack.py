@@ -5,16 +5,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SECRETS = ROOT / ".secrets/test"
-EVIDENCE = ROOT / "evidence/iaq-test"
+PROJECT = "iaq-p4a" if os.getenv("IAQ_PHASE4A") == "1" else "iaq-test"
+EVIDENCE = ROOT / "evidence" / PROJECT
 URL = "https://localhost:18443"
 MQTT_PORT = 18883
 COMPOSE = [
-    "docker", "compose", "-p", "iaq-test", "-f", "compose.yaml",
+    "docker", "compose", "-p", PROJECT, "-f", "compose.yaml",
     "-f", "compose.test.yaml", "--env-file", str(SECRETS / "compose.env"),
 ]
 
 # Explicit opt-in for the reserved Phase 5 worktree only.
 if os.environ.get("IAQ_PHASE5") == "1":
+    PROJECT = "iaq-p5"
     SECRETS = ROOT / ".secrets/p5"
     EVIDENCE = ROOT / "evidence/iaq-p5"
     if (EVIDENCE / "trials").exists():
