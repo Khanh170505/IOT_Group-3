@@ -1,4 +1,4 @@
-param([switch]$SkipDownloads)
+param([switch]$SkipDownloads, [switch]$SdkOnly)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path $PSScriptRoot -Parent
 $toolsRoot = Join-Path $projectRoot '.tools'
@@ -30,6 +30,7 @@ if (!(Test-Path -LiteralPath (Join-Path $toolsRoot 'dotnet\dotnet.exe'))) {
     }
 }
 Write-Output 'SDK_READY'
+if ($SdkOnly) { return }
 $pgZip = Get-ToolFile 'https://get.enterprisedb.com/postgresql/postgresql-17.7-1-windows-x64-binaries.zip' 'postgresql-17.7-windows-x64.zip'
 if (!(Test-Path -LiteralPath (Join-Path $toolsRoot 'pgsql\bin\postgres.exe'))) {
     tar.exe -xf $pgZip -C $toolsRoot
