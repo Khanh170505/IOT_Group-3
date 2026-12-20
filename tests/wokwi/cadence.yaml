@@ -1,0 +1,15 @@
+version: 1
+name: Offline sampling cadence
+steps:
+  - wait-serial: 'mqtt_connect_fail'
+  - write-serial: "disconnect\n"
+  - wait-serial: 'forced_disconnect'
+  - wait-serial: 'scen=normal q=1 disc=0 sampled'
+  - wait-serial: 'scen=normal q=2 disc=0 sampled'
+  - delay: 100ms
+  - write-serial: "reconnect\n"
+  - wait-serial: 'mqtt_connect_fail'
+  - write-serial: "reboot\n"
+  - wait-serial: 'Boot ID:'
+  - wait-serial: 'scen=normal q=0 disc=0 mqtt_connect_fail'
+  - delay: 100ms

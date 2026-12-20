@@ -5,6 +5,7 @@ output
 .secrets
 .tools
 .venv
+firmware
 .runtime
 **/bin
 **/obj
