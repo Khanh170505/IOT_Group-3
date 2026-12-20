@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-folder = Path(__file__).resolve().parents[1] / "evidence/iaq-p5/trials"
+folder = Path(__file__).resolve().parents[1] / "evidence/iaq-test/trials"
 
 
 def lines(name):

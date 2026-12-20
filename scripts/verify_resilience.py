@@ -5,6 +5,7 @@ import subprocess
 import threading
 import time
 import socket
+from pathlib import Path
 from urllib.parse import urlsplit
 from concurrent.futures import ThreadPoolExecutor
 
@@ -15,8 +16,21 @@ from test_stack import COMPOSE, EVIDENCE, MQTT_PORT, ROOT, SECRETS, URL
 from verify_integration import Device, eventually, stamp
 from verify_persistence import compose, sql
 
-if not __debug__ or COMPOSE[3] not in ("iaq-p5", "iaq-p7"):
-    raise SystemExit("Use normal Python with IAQ_PHASE5=1 or IAQ_PHASE7=1 in the reserved worktree")
+if not __debug__ or COMPOSE[3] != "iaq-test":
+    raise SystemExit("Run with assertions enabled on the isolated test stack.")
+
+# Refuse to restart or disconnect containers owned by another checkout.
+for service in ("backend", "mosquitto", "postgres"):
+    container = compose("ps", "-q", service).strip()
+    if not container:
+        raise SystemExit(f"Start the isolated test stack first. Missing {service}.")
+    owner = subprocess.check_output(
+        ["docker", "inspect", "--format",
+         '{{index .Config.Labels "com.docker.compose.project.working_dir"}}', container],
+        text=True,
+    ).strip()
+    if not owner or Path(owner).resolve() != ROOT:
+        raise SystemExit(f"Another checkout owns the test {service} container.")
 
 ca = str(SECRETS / "ca.crt")
 secret = json.loads((SECRETS / "credentials.json").read_text(encoding="utf-8-sig"))

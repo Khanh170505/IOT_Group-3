@@ -1,12 +1,12 @@
 # Add only after all disruptive verification has finished.
 x-trial: &trial
-  image: iaq-p5-publisher:local
+  image: iaq-test-publisher:local
   networks: [simulation]
   restart: "no"
   volumes:
-    - ./.secrets/p5/ca.crt:/ca.crt:ro
-    - ./.secrets/p5/trial.json:/devices.json:ro
-    - ./evidence/iaq-p5/trials:/logs
+    - ./.secrets/test/ca.crt:/ca.crt:ro
+    - ./.secrets/test/trial.json:/devices.json:ro
+    - ./evidence/iaq-test/trials:/logs
   depends_on:
     backend:
       condition: service_healthy
@@ -28,7 +28,7 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?required}
       PGCONNECT_TIMEOUT: "5"
     volumes:
-      - ./evidence/iaq-p5/trials:/logs
+      - ./evidence/iaq-test/trials:/logs
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |

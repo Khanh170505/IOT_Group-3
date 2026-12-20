@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 profiles = {
     "iaq-p6": (38443, 38883, ".secrets/p6", None),
     "iaq-p4b": (28443, 28883, ".secrets", "msedge"),
-    "iaq-p7": (18443, 18883, ".secrets/test", None),
+    "iaq-test": (18443, 18883, ".secrets/test", None),
 }
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--project", choices=profiles, default="iaq-p6")

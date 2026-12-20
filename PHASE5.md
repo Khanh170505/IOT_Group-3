@@ -3,7 +3,7 @@
 Software Lead run on Windows, Docker Desktop Linux containers and PostgreSQL 17.
 The short checks passed. Both duration trials were stopped early by request.
 Neither duration was verified. All times below are UTC.
-The isolated project is iaq-p5. Its only published ports are loopback HTTPS 25443
+The original run used iaq-p5. The current [trial instructions](#repeat-the-publisher-trials) use iaq-test. Its only published ports are loopback HTTPS 25443
 and MQTT TLS 25883. No other project's credentials or volumes were used.
 
 ## Results
@@ -23,8 +23,7 @@ unavailable on PATH. I used an ignored setup copy with Windows PowerShell,
 OpenSSL and SDK 10.0.202 for local tools and tests. Docker built the API.
 The normal PowerShell 7 setup path below was not exercised here.
 
-Raw files are local under evidence/iaq-p5, excluded from Git. Keep this worktree
-while the trials run. The following index records the measured results.
+Raw files are local under evidence/iaq-p5, excluded from Git. The following index records the measured results.
 
 | Check | Observed result | Local record |
 |---|---|---|
@@ -46,8 +45,7 @@ client reconnect. It does not time firmware reconnection. The restore check cove
 application recovery on the same database server, not loss of that host.
 
 Phase 4B at df7dfd6 includes f9c20ed and has the same backend. Its firmware changes
-were outside this run. Phase 4A at 55c82b9 tested the earlier backend. Preserve both
-project selectors in LocalStack.ps1 and test_stack.py during integration. No merged
+were outside this run. Phase 4A at 55c82b9 tested the earlier backend. No merged
 revision was tested here. Whole-host internet isolation and dashboard continuity
 under WAN loss remain open. The trial publishers use an internal Docker network.
 No host network settings were changed.
@@ -59,70 +57,22 @@ The observer stopped at 06:27:31. The backend, broker and database stayed up.
 The trials directory contains stopped.txt and partial-report.txt. Use a new
 interval for any future acceptance run.
 
-### Code-based forecast
+## Repeat the publisher trials
 
-With uninterrupted service and timely acknowledgments, both publishers should
-finish with every scheduled report committed once and no discards. This assumes
-the host stays awake, Docker keeps running and storage remains available.
-An outage that fills the 60-report RAM queue can cause loss on the next sample.
-Neither publisher restarts automatically. Hourly retention can remove measurements
-older than seven days, so compare cumulative IDs before cleanup.
-
-Both C# publishers started at 05:53:28 on 20 December, source local-publisher,
-normal 60 s cadence. Room-01 was configured for 1,442 cycles and room-02 for 10,082 cycles.
-The extra cycle gives a minute of margin after each target. Earliest planned
-finishes were 21 and 27 December respectively around 05:54:29. At 05:54:36 the
-first two samples per room spanned 59.999 and 60.000 s. All four IDs had stored
-acks and matching rows in initial-trial-rows.txt. No interventions or restarts
-during that interval. Do not infer completion from scheduled dates.
-
-From the worktree root use only read-only checks while running.
+Use a fresh dedicated checkout after the [regression checks](RELEASE.md#repeat-the-combined-regression). Reserve iaq-test exclusively. The publishers exercise the backend and do not establish firmware uptime. Keep Docker running and disable host sleep for the interval.
 
 ~~~powershell
-$stack = @('compose','-p','iaq-p5','-f','compose.yaml','-f','compose.p5.yaml','--env-file','.secrets/p5/compose.env','-f','compose.trials.yaml')
-docker @stack ps -a
-docker @stack logs --tail 10 day week observer
-.runtime/venv/Scripts/python.exe scripts/phase5_report.py
-Get-Content evidence/iaq-p5/trials/observer.log -Tail 5
-~~~
-
-The trials directory holds revision.txt, containers.txt, day.jsonl, week.jsonl,
-observer.log and rows.psv. Each minute the observer saves five overlapping minutes
-of committed IDs before retention can expire them. The summary deduplicates by
-device and ID. Allow one poll after the final ack. Delivery is confirmed unique
-sent IDs divided by unique published IDs. Retries, never-published samples,
-pending IDs and discards are separate. A missed observation is unconfirmed until
-checked against PostgreSQL. Review daily counts, connection failures, sample gaps
-over 65 s, observer gaps over 90 s, service logs and actual elapsed time. Record
-any intervention and its UTC time in a separate local log. The gap thresholds are
-review flags. Longest sample span alone cannot certify uninterrupted service.
-
-Publishers exit after their count and have automatic restart disabled to prevent
-a silent reset. Docker shutdown, suspend or restart can invalidate continuity.
-Preserve partial logs and start a new qualifying interval after interruption.
-After both runs finish and evidence is saved, stop only this stack with
-`docker @stack stop`. This also stops the observer, which otherwise keeps polling.
-Keep volumes, private credentials and evidence for handoff.
-
-## Fresh reproduction only
-
-Use an unused iaq-p5 project, a fresh checkout and free ports. Do not run these
-commands during a trial. Use PowerShell 7, the pinned SDK and Python with requests
-and paho-mqtt. Each command must succeed before continuing.
-
-~~~powershell
-$env:IAQ_PHASE5='1'
-./scripts/Start-Local.ps1 -TestStack
-python scripts/phase5.py precision burst malformed network
-python scripts/verify_integration.py --faults
-python scripts/verify_persistence.py
-python scripts/phase5_restore.py
-python scripts/phase5.py auth
+pwsh -NoProfile -File scripts/Start-Local.ps1 -TestStack
 dotnet publish simulator/Iaq.Publisher -p:UseAppHost=false -o .runtime/trial
-docker build -t iaq-p5-publisher:local -f simulator/Iaq.Publisher/Dockerfile .runtime/trial
-python scripts/start_phase5_trials.py
+docker build -t iaq-test-publisher:local -f simulator/Iaq.Publisher/Dockerfile .runtime/trial
+python scripts/start_trials.py
 ~~~
 
-The auth check intentionally consumes a login window. Allow 60 seconds before
-another login. Keep IAQ_PHASE5 set for the test commands. The stock scripts
-otherwise target iaq-test. The launch script refuses to reuse a trials directory.
+Room 01 sends 1,442 samples and Room 02 sends 10,082 at one-minute intervals. The observer samples stored IDs every minute. Wait at least one observation after the last acknowledgement. Run the report before stopping the entire project, including the observer.
+
+~~~powershell
+python scripts/report_trials.py
+docker compose -p iaq-test -f compose.yaml -f compose.test.yaml -f compose.trials.yaml --env-file .secrets/test/compose.env stop
+~~~
+
+Record elapsed time, interruptions, retries, delivery and manual interventions separately. Archive evidence/iaq-test/trials after shutdown before reusing the test deployment. Keep private credentials with their volumes.

@@ -8,14 +8,14 @@ Use this package for a local rehearsal. [Verification](VERIFICATION.md) records 
 
 ## Repeat the combined regression
 
-Use a fresh copy and an unused iaq-p7 project. Set `$env:IAQ_PHASE7 = '1'` in a new PowerShell session before following the [integration](README.md#integration-and-browser-checks) and [disruptive](README.md#disruptive-checks) checks. Keep that session for startup, testing and shutdown. This profile shares ports 18443 and 18883 with the standard test profile and uses .secrets/test in its own checkout. Do not combine phase flags or reuse another deployment's private files. Results go to evidence/iaq-p7.
+Reserve a fresh checkout and the isolated iaq-test project. Follow the [integration](README.md#integration-and-browser-checks) and [disruptive](README.md#disruptive-checks) checks on ports 18443 and 18883. Keep the test services running for the next commands. Do not share this deployment with another checkout or an active trial.
 
 With the test services still running, use these additional checks. They interrupt this test broker and API. The restore check creates and removes a temporary database on the same engine. The login limit check runs last because it deliberately triggers the rate limit.
 
 ~~~powershell
-python scripts/phase5.py precision burst malformed network
-python scripts/phase5_restore.py
-python scripts/phase5.py auth
+python scripts/verify_resilience.py precision burst malformed network
+python scripts/verify_restore.py
+python scripts/verify_resilience.py auth
 pwsh -NoProfile -File scripts/Stop-Local.ps1 -TestStack
 ~~~
 

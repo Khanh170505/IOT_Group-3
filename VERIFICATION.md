@@ -68,21 +68,7 @@ Role 1 ran the simulator baseline on Windows x64 starting at 05:42 UTC. Applicat
 
 **Local baseline passed.** Recovery with `-SkipBuild` retained the credentials file hash. CA-verified health returned `ok` with database and MQTT connected. At 05:53 UTC all three phase containers had stopped with exit code 0. The everyday PostgreSQL container remained healthy. The six JSON reports contained no generated device or operator passwords. Raw reports and screenshots stay in this checkout.
 
-### Reproduce Phase 4A
-
-Use a dedicated Windows checkout with Docker Desktop running, Git, Python 3.14, OpenSSL and free loopback ports 18443 and 18883. Reserve `iaq-p4a` for this checkout. Keep its ignored `.secrets/test/` with its volumes. Run each command in a new process as shown.
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/Install-Phase4A.ps1
-.tools/pwsh/pwsh.exe -NoProfile -File scripts/Verify-Phase4A.ps1 -Stage Build
-.tools/pwsh/pwsh.exe -NoProfile -File scripts/Verify-Phase4A.ps1 -Stage Stack
-```
-
-The runner selects `IAQ_PHASE4A=1` for PowerShell and Python. It runs the timing check first, then integration, both browser suites, integration with backend interruption and persistence with database interruption. It checks health again after recovery and stops only the phase project, retaining data. The first run used these commands in steps while the runner was being written. Build and Stack can also run together by omitting `-Stage`.
-
-The host SDK 10.0.202 did not satisfy `global.json`. The local SDK 10.0.404 matched the repository SHA512. Other versions were PowerShell 7.5.4, Python 3.14.3, Compose 5.5.1, Playwright 1.66.1, Chromium headless shell 1260, PlatformIO 6.2.0, Espressif32 6.9.0, ArduinoJson 7.4.3 and MQTT 2.6.0. The first GCC build failed with `CreateProcess: No such file or directory`. A temporary drive mapping shortened the path and both builds then passed. The runner removes its mapping on exit.
-
-Windows curl reported unknown revocation status for the private CA. Python verified the certificate and hostname with the generated test CA. Chromium used the existing temporary private CA exception. These checks cover a local baseline. They do not establish Wokwi runtime behavior, simultaneous load, sustained retention or independent acceptance.
+Use the [current regression procedure](RELEASE.md#repeat-the-combined-regression) for a fresh checkout.
 
 ## Local results on 17 December 2026
 

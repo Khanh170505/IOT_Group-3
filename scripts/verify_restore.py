@@ -3,7 +3,7 @@ import subprocess
 import uuid
 from datetime import datetime
 
-from phase5 import COMPOSE, ROOT, compose, device, login, prefix, session, stamp
+from verify_resilience import COMPOSE, ROOT, compose, device, login, prefix, session, stamp
 
 target = "restore_" + uuid.uuid4().hex
 override = ROOT / ".runtime" / (target + ".yaml")
