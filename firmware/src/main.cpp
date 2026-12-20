@@ -29,6 +29,8 @@ uint32_t reportSeq = 0;
 uint32_t discardCount = 0;
 String currentScenario = "normal";
 bool forceDisconnect = false;
+bool skipNextAck = false;
+std::vector<String> statusRequests;
 
 // Timers non-bloquants
 uint32_t lastSampleMs = 0;
@@ -143,10 +145,12 @@ void enqueueReport(const PendingReport& r) {
 void publishReport(PendingReport& r, bool replayed) {
   if (!mqttClient.connected()) return;
   String payload = serializeReport(r, replayed);
-  bool ok = mqttClient.publish(topicTelemetry.c_str(), payload.c_str(), false, 1);
+  // A QoS 1 publish can dispatch an incoming ack and erase r before returning.
+  const String reportId = r.reportId;
   r.lastSendMs = millis();
+  bool ok = mqttClient.publish(topicTelemetry.c_str(), payload.c_str(), false, 1);
   logEvent(replayed ? "retry" : "publish_attempt",
-           "id=" + r.reportId + " ok=" + String(ok ? "1" : "0"));
+           "id=" + reportId + " ok=" + String(ok ? "1" : "0"));
 }
 
 // ================= CALLBACKS MQTT =================
@@ -163,6 +167,11 @@ void handleAck(const String& payload) {
 
   for (size_t i = 0; i < pendingQueue.size(); ++i) {
     if (pendingQueue[i].reportId == repId) {
+      if (skipNextAck) {
+        skipNextAck = false;
+        logEvent("test_ack_loss", "id=" + String(repId));
+        return;
+      }
       pendingQueue.erase(pendingQueue.begin() + i);
       logEvent("stored_ack", "id=" + String(repId) + " dup=" + String(dup ? "true" : "false"));
       return;
@@ -177,20 +186,30 @@ void handleCommand(const String& payload) {
 
   const char* action = doc["action"] | "";
   const char* cmdId = doc["command_id"] | "";
-  if (String(action) != "status" || strlen(cmdId) == 0) return;
+  if (String(action) != "status" || strlen(cmdId) != 36) return;
+
+  // Never publish from the MQTT callback. QoS 1 waits for a PUBACK.
+  if (statusRequests.size() < 16) statusRequests.push_back(String(cmdId));
+  else logEvent("status_queue_full");
+}
+
+void sendNextStatus() {
+  if (statusRequests.empty() || !mqttClient.connected()) return;
+  String cmdId = statusRequests.front();
+  statusRequests.erase(statusRequests.begin());
 
   JsonDocument reply;
   reply["device_id"] = DEVICE_ID;
   reply["command_id"] = cmdId;
   reply["state"] = "online";
   reply["buffer_size"] = (int)pendingQueue.size();
-  reply["discard_count"] = (int)discardCount;
+  reply["discard_count"] = discardCount;
   reply["source"] = "wokwi";
 
   String out;
   serializeJson(reply, out);
-  mqttClient.publish(topicStatus.c_str(), out.c_str(), false, 1);
-  logEvent("status_reply", "cmd=" + String(cmdId));
+  bool ok = mqttClient.publish(topicStatus.c_str(), out.c_str(), false, 1);
+  logEvent(ok ? "status_reply" : "status_failed", "cmd=" + cmdId);
 }
 
 void onMqttMessage(String &topic, String &payload) {
@@ -204,6 +223,7 @@ void onMqttMessage(String &topic, String &payload) {
 // ================= CONNEXIONS =================
 void connectWifiAndNtp() {
   WiFi.mode(WIFI_STA);
+  WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   Serial.print("Connexion Wi-Fi");
   while (WiFi.status() != WL_CONNECTED) {
@@ -222,7 +242,7 @@ void connectWifiAndNtp() {
 }
 
 void connectMqtt() {
-  if (forceDisconnect) return;
+  if (forceDisconnect || WiFi.status() != WL_CONNECTED) return;
   if (millis() - lastReconnectAttemptMs < RECONNECT_INTERVAL_MS && lastReconnectAttemptMs != 0) return;
   lastReconnectAttemptMs = millis();
 
@@ -230,6 +250,7 @@ void connectMqtt() {
   if (mqttClient.connect(DEVICE_ID, MQTT_USER, MQTT_PASS)) {
     bool subAck = mqttClient.subscribe(topicAck.c_str(), 1);
     bool subCmd = mqttClient.subscribe(topicCommand.c_str(), 1);
+    if (!subAck || !subCmd) mqttClient.disconnect();
     logEvent("reconnect", "sub_ack=" + String(subAck) + " sub_cmd=" + String(subCmd));
   } else {
     logEvent("mqtt_connect_fail", "err=" + String(mqttClient.lastError()));
@@ -248,8 +269,10 @@ void handleSerialCommands() {
     PendingReport r = createSampleFromScenario(currentScenario);
     enqueueReport(r);
     publishReport(pendingQueue.back(), false);
+  } else if (cmd == "lose_ack") {
+    skipNextAck = true;
   } else if (cmd == "malformed") {
-    mqttClient.publish(topicTelemetry.c_str(), "{\"bad\": true}", false, 1);
+    mqttClient.publish(topicTelemetry.c_str(), "{\"bad\":", false, 1);
     logEvent("test_malformed");
   } else if (cmd == "disconnect") {
     forceDisconnect = true;
@@ -267,7 +290,7 @@ void handleSerialCommands() {
   } else if (cmd == "reboot") {
     ESP.restart();
   } else {
-    Serial.println("Commandes: normal | high | invalid | malformed | disconnect | reconnect | overflow | reboot");
+    Serial.println("Commandes: normal | high | invalid | lose_ack | malformed | disconnect | reconnect | overflow | reboot");
   }
 }
 
@@ -291,6 +314,7 @@ void setup() {
 
   connectWifiAndNtp();
 
+  netClient.setHandshakeTimeout(5);
   netClient.setCACert(CA_CERT_PEM);
   mqttClient.begin(MQTT_HOST, MQTT_PORT, netClient);
   mqttClient.setKeepAlive(30);
@@ -307,6 +331,7 @@ void loop() {
     connectMqtt();
   }
   mqttClient.loop();
+  sendNextStatus();
 
   // Mesure toutes les 60 s (ou dès la première connexion)
   if ((!firstSampleSent && mqttClient.connected()) || (millis() - lastSampleMs >= SAMPLE_INTERVAL_MS)) {
