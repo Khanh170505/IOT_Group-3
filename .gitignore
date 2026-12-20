@@ -45,3 +45,7 @@ docs/
 contracts/
 references-*/
 roles-*/
+
+# PlatformIO's local VS Code metadata (generated on folder open)
+firmware/.vscode/
+firmware/.gitignore
