@@ -270,6 +270,7 @@ def main():
             duplicate = dict(report, replayed=True)
             second = device.stored(duplicate)
             assert second["duplicate"] is True
+            assert second["stored_at"] == first["stored_at"]
             measured = datetime.fromisoformat(
                 report["measured_at"].replace("Z", "+00:00")
             )
