@@ -1,0 +1,17 @@
+version: 1
+name: ESP32-C3 disconnected queue
+steps:
+  - wait-serial: 'Connexion MQTT TLS'
+  - write-serial: "disconnect\n"
+  - wait-serial: 'forced_disconnect'
+  - write-serial: "normal\n"
+  - wait-serial: 'scen=normal q=1 disc=0 sampled'
+  - write-serial: "high\n"
+  - wait-serial: 'scen=high q=2 disc=0 sampled'
+  - write-serial: "invalid\n"
+  - wait-serial: 'scen=invalid q=3 disc=0 sampled'
+  - write-serial: "overflow\n"
+  - wait-serial: 'q=60 disc=5 test_overflow_done'
+  - write-serial: "reboot\n"
+  - wait-serial: 'Boot ID:'
+  - delay: 100ms

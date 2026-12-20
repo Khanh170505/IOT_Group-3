@@ -1,11 +1,11 @@
-"""Wall-clock 180-second stale/alert-preservation check on real local services."""
+"""D1 AT6. Check online but stale readings, then 180 seconds of silence."""
 
 import json
 from datetime import datetime, timezone
 import time
 
 import requests
-from verify_integration import Device
+from verify_integration import Device, eventually
 
 from test_stack import EVIDENCE, MQTT_PORT, SECRETS, URL
 
@@ -49,8 +49,38 @@ def main():
     assert not initial["offline"] and any(
         a["metric"] == "eco2" for a in initial["active_alerts"]
     )
+
+    def request_status(expected):
+        token = get("/api/session")["csrf_token"]
+        sent = time.monotonic()
+        response = session.post(base + prefix + "/status",
+            headers={"X-CSRF-TOKEN": token}, timeout=10)
+        response.raise_for_status()
+        uid = response.json()["command_id"]
+        result = eventually(lambda: get(prefix + "/status/" + uid),
+                            lambda r: r["state"] == expected, timeout=20)
+        delay = time.monotonic() - sent
+        if expected == "replied":
+            assert result["reply"]["command_id"] == uid
+            assert result["reply"]["device_id"] == "room-08"
+            assert delay < 15
+        else:
+            assert 15 <= delay < 20
+        return {"command_id": uid, "state": expected, "seconds": round(delay, 3)}
+
+    last_sample = time.monotonic()
+    replies = []
+    for offset in (60, 120, 181):
+        time.sleep(max(0, last_sample + offset - time.monotonic()))
+        replies.append(request_status("replied"))
+        current = get(prefix + "/latest")
+        assert not current["offline"] and current["stale"] == (offset == 181)
+        assert current["latest"]["report_id"] == initial["latest"]["report_id"]
+        assert any(a["metric"] == "eco2" for a in current["active_alerts"])
+        print(f"Status at {offset}s, stale={current['stale']}, online", flush=True)
     device.close()
     started = time.monotonic()
+    replies.append(request_status("timeout"))
     samples = []
     while True:
         elapsed = time.monotonic() - started
@@ -84,6 +114,8 @@ def main():
                 "source": "local-publisher",
                 "method": "real wall clock; no fixture time or acceleration",
                 "offline_after_seconds": elapsed,
+                "status_checks": replies,
+                "stale_while_online": True,
                 "active_alert_preserved": True,
                 "samples": samples,
                 "scope": "backend stale/offline only, not firmware trial",

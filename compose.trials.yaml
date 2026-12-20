@@ -1,0 +1,47 @@
+# Add only after all disruptive verification has finished.
+x-trial: &trial
+  image: iaq-test-publisher:local
+  networks: [simulation]
+  restart: "no"
+  volumes:
+    - ./.secrets/test/ca.crt:/ca.crt:ro
+    - ./.secrets/test/trial.json:/devices.json:ro
+    - ./evidence/iaq-test/trials:/logs
+  depends_on:
+    backend:
+      condition: service_healthy
+
+services:
+  mosquitto:
+    networks: [iaq, simulation]
+  day:
+    <<: *trial
+    command: [--device, room-01, --count, "1442", --output, /logs/day.jsonl]
+  week:
+    <<: *trial
+    command: [--device, room-02, --count, "10082", --output, /logs/week.jsonl]
+  observer:
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    networks: [iaq]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?required}
+      PGCONNECT_TIMEOUT: "5"
+    volumes:
+      - ./evidence/iaq-test/trials:/logs
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        echo "start $$(date -u +%FT%TZ)" >> /logs/observer.log
+        while :; do
+          date -u +%FT%TZ >> /logs/observer.log
+          psql -h postgres -U iaq -d iaq -Atc "
+            select device_id,report_id,measured_at,received_at,stored_at
+            from measurements where device_id in ('room-01','room-02')
+            and received_at > now() - interval '5 minutes'
+            order by received_at" >> /logs/rows.psv || echo unavailable >> /logs/observer.log
+          sleep 60
+        done
+networks:
+  simulation:
+    internal: true

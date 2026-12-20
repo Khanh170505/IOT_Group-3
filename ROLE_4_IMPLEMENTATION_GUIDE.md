@@ -4,8 +4,8 @@ Updated 17 December 2026. Review after changes to migrations, deployment setting
 
 ## What to do first
 
-1. Read [D5](role%204/D5_DATABASE_DESIGN.md) and the [local verification results](VERIFICATION.md). The five persistence checks cover retention, schema observations, database interruption and broker policies. You can test recovery before firmware arrives.
-2. Reserve `iaq-test` with Roles 1 and 5. Use the [test setup](README.md#integration-and-browser-checks) and [D5 inspection commands](role%204/D5_DATABASE_DESIGN.md#12-read-only-cross-check-queries) to check the selected project and confirm it contains representative measurements. If empty, run the normal integration check first.
+1. Read [D5](Deliverable%20Submissions/D5_DATABASE_DESIGN%20By%20role%204.md) and the [local verification results](VERIFICATION.md). The five persistence checks cover retention, schema observations, database interruption and broker policies. The same-engine restore passed. Verify recovery on a receiving machine.
+2. Reserve `iaq-test` with Roles 1 and 5. Use the [test setup](README.md#integration-and-browser-checks) and [D5 inspection commands](Deliverable%20Submissions/D5_DATABASE_DESIGN%20By%20role%204.md#12-read-only-cross-check-queries) to check the selected project and confirm it contains representative measurements. If empty, run the normal integration check first.
 3. Compare migration history, keys and indexes with [schema.sql](database/schema.sql) and the [migrations](backend/Iaq.Api/Persistence/Migrations). Record any mismatch with the revision and query. Coordinate corrections with Role 1.
 
 ## What you must deliver
@@ -74,7 +74,7 @@ Restart the source with `pwsh -NoProfile -File ./scripts/Start-Local.ps1 -TestSt
 
 ## Check the first firmware report
 
-Ask Role 3 for the assigned device, unique report ID, original UTC timestamp and values. Have Role 5 observe the test. Use [D6](role%202/D6_INTERFACE_SPECIFICATION.md) and the [D5 queries](role%204/D5_DATABASE_DESIGN.md#12-read-only-cross-check-queries) on the same deployment.
+Ask Role 3 for the assigned device, unique report ID, original UTC timestamp and values. Have Role 5 observe the test. Use [D6](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) and the [D5 queries](Deliverable%20Submissions/D5_DATABASE_DESIGN%20By%20role%204.md#12-read-only-cross-check-queries) on the same deployment.
 
 1. Match the device and report IDs, measurement time, four values, validity and `source=wokwi` to one stored row and the authenticated history response. Use the original timestamp in the API when comparing precision.
 2. Match the stored acknowledgement to that row. Ask Role 3 to retry the unchanged report with `replayed=true`. Expect a duplicate acknowledgement with the original storage time and exactly one row.
@@ -82,6 +82,6 @@ Ask Role 3 for the assigned device, unique report ID, original UTC timestamp and
 
 ## Assemble the report and handover
 
-Use [Chapter 5](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view), sections 5.3.1, 5.5 and 5.7.5. Collect D1 and D6 from Role 2, D2 and D4 from Role 3, D3 from Role 1, D5 from your review, and D7, D8 and the sanitized Postman collection from Role 5. Include actual faults, fixes, lessons and work allocation. Ask each owner to confirm the version and scope.
+Use [Chapter 5](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view), sections 5.3.1, 5.5 and 5.7.5. Collect D1 from Role 2, D2 and D4 from Role 3, D3 from Role 1, D5 from your review, and D6, D7, D8 and the sanitized Postman collection from Role 5. Include actual faults, fixes, lessons and work allocation. Ask each owner to confirm the version and scope.
 
 Package rebuild instructions, current architecture and wiring diagrams, a simulated asset inventory, an operator guide, troubleshooting guidance and the security dossier. Label the unbuilt reference design. Ask Role 2 to obtain section 4.5.5 before claiming security checklist coverage. Index evidence by D1 check, owner, revision, result and approved location. Give Role 5 a clean package for another team's unaided rebuild. Record missing items in [STATUS](STATUS.md).

@@ -102,6 +102,8 @@ public class Ingestion(IaqDb db, ILogger<Ingestion> log)
             }
             return new(id, report.ReportId, "stored", true, existingReport.StoredAt);
         }
+        // Match PostgreSQL microsecond precision in the first ack, latest view and retries.
+        var storedAt = DateTimeOffset.UtcNow;
         var measurement = new Measurement
         {
             DeviceId = id,
@@ -109,7 +111,7 @@ public class Ingestion(IaqDb db, ILogger<Ingestion> log)
             MeasuredAt = report.MeasuredAt,
             ImmutableJson = JsonSerializer.Serialize(report, Wire.Json),
             ReceivedAt = received,
-            StoredAt = DateTimeOffset.UtcNow,
+            StoredAt = storedAt.AddTicks(-(storedAt.Ticks % TimeSpan.TicksPerMicrosecond)),
             TemperatureC = report.TemperatureC,
             HumidityRh = report.HumidityRh,
             Eco2Ppm = report.Eco2Ppm,

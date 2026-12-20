@@ -1,6 +1,10 @@
 .git
+firmware
+output
+.env.*
 .secrets
 .tools
+.venv
 .runtime
 **/bin
 **/obj

@@ -6,7 +6,7 @@ Use this guide to agree what the team must deliver, check the implemented interf
 
 ## What to do first
 
-Compare [D1](role%202/D1_REQUIREMENTS.md) with [D6](role%202/D6_INTERFACE_SPECIFICATION.md). Review the [local results](VERIFICATION.md) with Role 5 and assign each missing check. Arrange the first Wokwi report with Roles 1 and 3.
+Compare [D1](Deliverable%20Submissions/D1_REQUIREMENTS%20By%20role%202.md) with [D6](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md). Review the [local results](VERIFICATION.md) with Role 5 and assign each missing check. The first Wokwi trace is available in the verification register. Role 5 now owns final D6, D7 and D8. D1 review is optional unless a requirement changes.
 
 ## What you must deliver
 
@@ -21,19 +21,19 @@ The team's only project repository is [IOT_Group-3](https://github.com/Khanh1705
 | File | Use |
 |---|---|
 | [README.md](README.md) | Setup and server operation |
-| [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) | MQTT and HTTP contract |
+| [D6 interface specification](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) | MQTT and HTTP contract |
 | [STATUS.md](STATUS.md) | Existing implementation, owners and open acceptance |
 | [Role 3 guide](ROLE_3_IMPLEMENTATION_GUIDE.md) | Firmware/Wokwi responsibilities, message examples and handoff |
 | [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md) | Independent tests, Postman, evidence and demo preparation |
-| [D3 system architecture](role%201/D3_SYSTEM_ARCHITECTURE.md) | Implemented architecture, deployment and pending firmware integration |
-| [D5 database design](role%204/D5_DATABASE_DESIGN.md) | Actual schema, transactions, constraints and retention |
+| [D3 system architecture](Deliverable%20Submissions/D3_SYSTEM_ARCHITECTURE%20By%20role%201.md) | Implemented architecture, deployment and pending firmware integration |
+| [D5 database design](Deliverable%20Submissions/D5_DATABASE_DESIGN%20By%20role%204.md) | Actual schema, transactions, constraints and retention |
 | [Program.cs](backend/Iaq.Api/Program.cs) | Authentication, sessions, CSRF, rate limiting and health |
 | [DeviceEndpoints.cs](backend/Iaq.Api/Services/DeviceEndpoints.cs) | Implemented API routes and response behavior |
 | [Telemetry.cs](backend/Iaq.Api/Domain/Telemetry.cs) | Payload validation, defaults, freshness and comparisons |
 | [Ingestion.cs](backend/Iaq.Api/Services/Ingestion.cs) | Transactions, duplicates, latest, alerts and status matching |
 | [IaqDb.cs](backend/Iaq.Api/Persistence/IaqDb.cs) | Actual database mapping and device registration |
 
-Use the [D1 requirements](role%202/D1_REQUIREMENTS.md) for project requirements and [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view) for grading criteria. Coordinate the week 12 team self-assessment. Record evidence and gaps for each criterion in the existing team records. Review the results with the team for Exercise 5.3.
+Use the [D1 requirements](Deliverable%20Submissions/D1_REQUIREMENTS%20By%20role%202.md) for project requirements and [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view) for grading criteria. Coordinate the week 12 team self-assessment. Record evidence and gaps for each criterion in the existing team records. Review the results with the team for Exercise 5.3.
 
 ## 2. Define your responsibility boundaries
 
@@ -60,7 +60,7 @@ The Software Lead confirmed lecturer approval of simulator-only delivery. Apply 
 - Source labels distinguish Wokwi firmware from the local helper. Neither establishes real sensor accuracy, calibration or electrical correctness.
 - Fan control, email alerts, predictive AI and a separate mobile app are not implemented scope.
 
-Confirm the instructor's submission rules with the team. Use [D2](role%203/D2_BILL_OF_MATERIALS.md) for reference costs and D4 for actual simulated connections. Do not turn a required reference diagram into a requirement to buy hardware.
+Confirm the instructor's submission rules with the team. Use [D2](Deliverable%20Submissions/D2_BILL_OF_MATERIALS%20By%20role%203.md) for reference costs and D4 for actual simulated connections. Do not turn a required reference diagram into a requirement to buy hardware.
 
 List unresolved questions with an owner and next action. Example: whether the available Wokwi account can use the required local gateway. Do not mark that question resolved until connectivity is demonstrated.
 
@@ -127,7 +127,7 @@ Normal boundaries are inclusive. Use values just inside, exactly on and just out
 
 ## 6. Milestone B: review the MQTT agreement
 
-Use [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) and the actual source as the starting point. Confirm these decisions with Roles 1/3/4:
+Use [D6 interface specification](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) and the actual source as the starting point. Confirm these decisions with Roles 1/3/4:
 
 1. Devices are registered as `room-01` through `room-10`.
 2. Each device uses its own MQTT account and exact telemetry/ack/command/status topics.
@@ -146,7 +146,7 @@ Use [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) and the
 
 The broker uses the authenticated username as the effective client ID. Coordinate device allocation so no helper and firmware compete for the same account.
 
-Put agreed corrections into D6. Have Role 3 identify a firmware change and Role 1/4 identify a server/database change when the contract changes. Do not create a second incompatible payload format in a report.
+Send agreed corrections to Role 5 for D6. Have Role 3 identify a firmware change and Role 1/4 identify a server/database change when the contract changes. Do not create a second incompatible payload format in a report.
 
 ## 7. Document MQTT success and rejection examples
 
@@ -283,11 +283,11 @@ Keep unresolved decisions visible. A document edit does not make a timing/securi
 
 ## 14. Maintain D1 and D6
 
-Maintain the [D1 requirements](role%202/D1_REQUIREMENTS.md) and review the [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md). Confirm the submission format with the lecturer.
+Maintain the [D1 requirements](Deliverable%20Submissions/D1_REQUIREMENTS%20By%20role%202.md) and review the [D6 interface specification](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md). Confirm the submission format with the lecturer.
 
 For D1, include scope, actors, source boundaries, measurable functional/nonfunctional requirements, assumptions, exclusions and the requirement-to-test matrix. Distinguish desired behavior from accepted implementation.
 
-When reviewing D6, check MQTT topics/permissions, all message fields/types/examples, source/UTC/replay rules, duplicate/ack semantics, actual QoS, HTTP paths/bodies/responses/errors, cookie/CSRF flow and version history. Role 5 supplies the runnable Postman collection and results; you review it against the agreed contract.
+When reviewing D6, check MQTT topics/permissions, all message fields/types/examples, source/UTC/replay rules, duplicate/ack semantics, actual QoS, HTTP paths/bodies/responses/errors, cookie/CSRF flow and version history. Role 5 owns the final contract, runnable Postman collection and results. Offer a requirements review if needed.
 
 Keep these repository guides current. Store submission-format reports in the agreed submission workspace unless the team explicitly adds them to Git. Do not link an unavailable project report as required reading.
 
