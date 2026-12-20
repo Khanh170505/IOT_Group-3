@@ -1,7 +1,8 @@
 # Phase 5 simulator verification, 20 December 2026
 
 Software Lead run on Windows, Docker Desktop Linux containers and PostgreSQL 17.
-The short checks passed. Both duration targets remain open. All times below are UTC.
+The short checks passed. Both duration trials were stopped early by request.
+Neither duration was verified. All times below are UTC.
 The isolated project is iaq-p5. Its only published ports are loopback HTTPS 25443
 and MQTT TLS 25883. No other project's credentials or volumes were used.
 
@@ -51,12 +52,26 @@ revision was tested here. Whole-host internet isolation and dashboard continuity
 under WAN loss remain open. The trial publishers use an internal Docker network.
 No host network settings were changed.
 
-## Active duration trials
+## Duration trials stopped early
+
+Both publishers stopped at 06:27:28 on 20 December after about 34 minutes.
+The observer stopped at 06:27:31. The backend, broker and database stayed up.
+The trials directory contains stopped.txt and partial-report.txt. Use a new
+interval for any future acceptance run.
+
+### Code-based forecast
+
+With uninterrupted service and timely acknowledgments, both publishers should
+finish with every scheduled report committed once and no discards. This assumes
+the host stays awake, Docker keeps running and storage remains available.
+An outage that fills the 60-report RAM queue can cause loss on the next sample.
+Neither publisher restarts automatically. Hourly retention can remove measurements
+older than seven days, so compare cumulative IDs before cleanup.
 
 Both C# publishers started at 05:53:28 on 20 December, source local-publisher,
-normal 60 s cadence. Room-01 runs 1,442 cycles and room-02 runs 10,082 cycles.
+normal 60 s cadence. Room-01 was configured for 1,442 cycles and room-02 for 10,082 cycles.
 The extra cycle gives a minute of margin after each target. Earliest planned
-finishes are 21 and 27 December respectively around 05:54:29. At 05:54:36 the
+finishes were 21 and 27 December respectively around 05:54:29. At 05:54:36 the
 first two samples per room spanned 59.999 and 60.000 s. All four IDs had stored
 acks and matching rows in initial-trial-rows.txt. No interventions or restarts
 during that interval. Do not infer completion from scheduled dates.
