@@ -1,0 +1,12 @@
+inline ack passed
+{'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000001', 'measured_at': '2026-12-20T05:53:06Z', 'temperature_c': 25, 'humidity_rh': 50, 'eco2_ppm': 600, 'aqi': 2, 'valid': True, 'source': 'local-publisher', 'replayed': False} {'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000001', 'status': 'stored', 'duplicate': False, 'stored_at': '2026-12-20T05:53:06.650787+00:00'}
+status 1399113e-7032-4589-9339-689e89ed3dd4 (0, 0) 0.125
+ack pair {'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000002', 'status': 'stored', 'duplicate': False, 'stored_at': '2026-12-20T05:53:07.92234+00:00'} {'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000002', 'status': 'stored', 'duplicate': True, 'stored_at': '2026-12-20T05:53:07.92234+00:00'}
+trace {'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000002', 'measured_at': '2026-12-20T05:53:07Z', 'temperature_c': 25, 'humidity_rh': 50, 'eco2_ppm': 600, 'aqi': 2, 'valid': True, 'source': 'local-publisher', 'replayed': False} {'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000002', 'status': 'stored', 'duplicate': False, 'stored_at': '2026-12-20T05:53:07.92234+00:00'} {'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000002', 'status': 'stored', 'duplicate': True, 'stored_at': '2026-12-20T05:53:07.92234+00:00'} {'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000002', 'measured_at': '2026-12-20T05:53:07+00:00', 'temperature_c': 25, 'humidity_rh': 50, 'eco2_ppm': 600, 'aqi': 2, 'valid': True, 'source': 'local-publisher', 'replayed': False, 'stored_at': '2026-12-20T05:53:07.92234+00:00'} {'device_id': 'room-01', 'report_id': 'room-01-CF69B3D2-000002', 'measured_at': '2026-12-20T05:53:07+00:00', 'temperature_c': 25, 'humidity_rh': 50, 'eco2_ppm': 600, 'aqi': 2, 'valid': True, 'source': 'local-publisher', 'replayed': False, 'received_at': '2026-12-20T05:53:07.918951+00:00', 'stored_at': '2026-12-20T05:53:07.92234+00:00'}
+dashboard 20/12/2026, 12:53:07	25 °C	Valid	Local publisher · simulation
+high x2, invalid, malformed, normal x2 passed
+replay [['room-01-CF69B3D2-000008', '2026-12-20T05:53:19Z']] 2.203
+status 8e418dc8-12f4-45c4-8ba8-924bafbd6260 (60, 2) 0.141
+overflow dropped [['room-01-CF69B3D2-000009', '2026-12-20T05:53:21Z'], ['room-01-CF69B3D2-000010', '2026-12-20T05:53:21Z']] first survivor ['room-01-CF69B3D2-000011', '2026-12-20T05:53:21Z']
+status 344d3f58-1e36-45a7-93e4-eb8b0963e249 (0, 0) 0.141
+overflow and process restart passed room-01-987E1C69-000001
