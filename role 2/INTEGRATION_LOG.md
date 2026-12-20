@@ -1,8 +1,8 @@
 # Integration Log, Risks & Change History (Role 2)
 
-Updated: 18 December 2026
-Owner: Role 2 (Requirements and Integration)
-Status: Active working record — team names and target dates pending. Role 1 verified the Wokwi gateway on 20 December.
+Updated: 20 December 2026
+Owner: Role 2 — Quirin Maier (Requirements and Integration)
+Status: Active working record — names for Roles 1, 3, 4 and 5, target dates, and remaining acceptance items pending.
 
 > Note: Keep private credentials, cookies, tokens, and `.secrets/` contents out of this file.
 
@@ -12,13 +12,13 @@ The [live Wokwi summary](../VERIFICATION.md#combined-handoff) resolves the gatew
 
 ## 1. Integration Checkpoints
 
-| Checkpoint | Owners (Names TBD) | Exit condition | Status | Evidence / Blocker |
+| Checkpoint | Owners | Exit condition | Status | Evidence / Blocker |
 |---|---|---|---|---|
 | A. Environment | 1 / 4, then all receivers | README setup works with locally generated secrets and healthy services | Partial | Windows baseline verified locally (`VERIFICATION.md`); macOS/Linux untested |
-| B. Interface review | 2 with 1 / 3 / 4 | D1, D6, and negative examples match the source code | In progress | D1/D6 aligned by Role 2; review confirmation from Roles 1/3/4 and PR #2 commit check pending |
-| C. First firmware report | 1 / 3 / 4 (observed by 5) | Same `report_id` appears in Wokwi serial, stored ack, DB, and API/UI | Blocked | `firmware/` (`diagram.json`, `wokwi.toml`) and Wokwi local gateway access still pending |
-| D. Features | 1 / 3 / 4 / 5 | Metrics, alerts, settings, history, and status pass agreed cases | Pending | Server side implemented locally; Wokwi and independent checks pending |
-| E. Recovery & security | 1 / 3 / 5 | Retry, replay, overflow, reboot, ACL, TLS, and fault results recorded | Pending | Local fault/ACL tests done; firmware recovery (`<= 30 s`), 429, and simultaneous load pending |
+| B. Interface review | Quirin Maier (2), Roles 1 / 3 / 4 / 5 | D1, D6, and negative examples match the source code | In progress | D1 v1.2 is in `Deliverable Submissions/`; Role 5 owns final D6 and recorded 23/23 Postman checks. Role 2 review of source/contract details remains open |
+| C. First firmware report | Roles 1 / 3 / 4 (observed by 5) | Same `report_id` appears in Wokwi serial, stored ack, DB, and API/UI | Verified by Role 1; report follow-up open | Gateway/Wokwi path verified; 82 first-boot reports matched API history (`VERIFICATION.md`). `role 3/ROLE_3_TEST_REPORT.md` remains 0 bytes |
+| D. Features | Roles 1 / 3 / 4 / 5 | Metrics, alerts, settings, history, and status pass agreed cases | Role 5 results recorded | `R2-REQ-01`–`R2-REQ-14` are marked `Pass` in the matrix from Role 5's 20 Dec run; `R2-REQ-15` and `R2-REQ-16` remain `Not run` |
+| E. Recovery & security | Roles 1 / 3 / 5 | Retry, replay, overflow, reboot, ACL, TLS, and fault results recorded | Role 5 checks recorded; duration/WAN items open | Role 5 evidence covers Wokwi recovery/overflow, TLS, ACL, retained-message and permissions checks. 24 h Wokwi trial, seven-day trial and WAN-loss test remain open |
 | F. Final acceptance | All (independent testing by 5) | Matrix, 24 h / 7 d trials, external rebuild, and submission checklist reviewed | Pending | Not started |
 
 ## 2. Device Allocation & Test Windows
@@ -37,17 +37,19 @@ Mosquitto maps the authenticated username to the effective client ID. Do not run
 
 | Blocker | Blocked task / Checkpoint | Needed input | Supplier | Next review date |
 |---|---|---|---|---|
-| Wokwi local gateway access & plan unverified | Checkpoint C, `R2-REQ-09`, `R2-REQ-10` | Verify gateway access and firmware MQTT/TLS route (plus library QoS) | Role 3 | TBD |
+| Wokwi gateway/TLS access | Checkpoint C | Resolved for the Room 01 run on the lead machine; independent/final-package sign-off remains with Role 5 | Role 1 / Role 3 | Resolved 20 Dec; confirm on final package |
+| Empty Role 3 test report | Checkpoints C–E | Populate `role 3/ROLE_3_TEST_REPORT.md` with source revision and runtime test evidence; current verification is recorded in `VERIFICATION.md` and Role 5 results | Role 3 | TBD |
 | Team names, target dates & test windows missing | Checkpoints A–F | Real names and deadlines per role | All | TBD |
-| D6 base commit reference (`59565dc` + local edits vs. PR #2 `c287be8`) | Checkpoint B | Confirm current baseline commit for D6 & Role 5 testing | Role 1 | TBD |
+| Old D6 baseline reference (`59565dc` / `c287be8`) | Checkpoint B | Superseded by current submission revision `59f109f`; D6 submission is owned by Role 5 | Role 1 / Role 5 | Resolved 20 Dec |
+| Earlier milestone records and Integration Log index link | Final submission | Verify existing outline, quantified benefit/two-scenario analysis and other earlier milestone records; link this log from `Deliverable Submissions/README.md` | Role 2 / Role 5 | TBD |
 | Missing Chapter 4, section 4.5.5 security checklist | Security handover review | Locate PDF / confirm checklist with lecturer | Role 2 / Lecturer | TBD |
 
 ## 4. Risk Register
 
 | ID | Risk | Impact | Status | Owner | Mitigation / Next action | Review date |
 |---|---|---|---|---|---|---|
-| R-01 | Wokwi gateway / account access unavailable | High | Open | Role 3 | Verify access early; if unavailable, Role 2 coordinates a documented scope decision | TBD |
-| R-02 | Firmware cannot validate local TLS or UTC | High | Open | Role 3 with Role 1 | Isolate clock, CA certificate, and hostname failures step by step | TBD |
+| R-01 | Wokwi gateway/account access unavailable | High | Closed (developer verification) | Role 1 / Role 3 | Gateway path and Room 01 Wokwi run verified on 20 Dec; `role 3/ROLE_3_TEST_REPORT.md` remains empty, so retain traceability follow-up above | Resolved 20 Dec |
+| R-02 | Firmware TLS/UTC validation unavailable | High | Closed for the verified run; report follow-up open | Role 1 / Role 3 | `VERIFICATION.md` records Wokwi TLS/connectivity; add source revision and runtime detail to the still-empty `role 3/ROLE_3_TEST_REPORT.md` | Resolved 20 Dec |
 | R-03 | Concurrent clients displace the same device account | Medium | Open | Role 2 | Reserve device IDs and sequential test windows (see Section 2) | TBD |
 | R-04 | Recovery retry waits for the next 60 s sample | Medium | Open | Role 3 / Role 5 | Implement independent retry scheduling; measure actual resumption vs. 30 s target | TBD |
 | R-05 | macOS / Linux permission or architecture failure | Medium | Open | Role 1 / Role 4 | Test non-Windows setup before claiming cross-platform support | TBD |
@@ -60,9 +62,12 @@ Mosquitto maps the authenticated username to the effective client ID. Do not run
 | Date | Version | Old rule | New rule | Reason | Affected files / tests | Agreed by |
 |---|---|---|---|---|---|---|
 | 2026-12-18 | D1 v1.1 / D6 v0.1 | Older D1/D6 wording differed on edge-case details | Aligned D1 with current D6 rules | Keep single consistent contract across Roles 1–5 | `Deliverable Submissions/D1_REQUIREMENTS By role 2.md`, `Deliverable Submissions/D6_INTERFACE_SPECIFICATION By role 5.md` | Role 2 (team review pending) |
+| 2026-12-20 | Submission handoff / acceptance baseline | D1 and D6 were maintained under `role 2/`; D6 ownership and independent results were pending | D1 v1.2 and D6 moved into `Deliverable Submissions/`; Role 5 owns final D6 maintenance; `R2-REQ-01`–`R2-REQ-14` are the Role 5 acceptance baseline | Record the handoff and independent test baseline in merged revision `59f109f` | Submission index, D1, D6, `role 2/REQUIREMENTS_MATRIX.md`, `role 5/Results.md` | Role 2 / Role 5 |
 
 ## 6. Week 12 Self-Assessment & Course Items (Pending)
 
 - [ ] Collect **Chapter 5, section 5.4.1** grading criteria and record team evidence & gaps for Exercise 5.3.
 - [ ] Obtain **Chapter 4, section 4.5.5** security checklist and confirm handover evidence.
 - [ ] Confirm final submission format and simulator-delivery requirements with the lecturer (and verify D1–D8 consistency before assembly).
+- [ ] Complete the 24-hour Wokwi run, seven-day trial, external rebuild, and WAN-loss test; keep `R2-REQ-15` and `R2-REQ-16` open until evidenced.
+- [ ] Verify and link the earlier milestone records requested in `Deliverable Submissions/README.md`; add a link to this log from that index.
