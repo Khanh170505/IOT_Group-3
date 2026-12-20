@@ -4,6 +4,7 @@ output
 .env.*
 .secrets
 .tools
+.venv
 .runtime
 **/bin
 **/obj

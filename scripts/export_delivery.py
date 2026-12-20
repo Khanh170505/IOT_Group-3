@@ -19,7 +19,8 @@ def git(*args):
 
 
 def local_passwords():
-    for path in (ROOT / ".secrets").rglob("credentials.json"):
+    roots = [ROOT / ".secrets", ROOT / "output/demo/.secrets"]
+    for path in (p for root in roots for p in root.rglob("credentials.json")):
         data = json.loads(path.read_text(encoding="utf-8-sig"))
         for key in ("OperatorPassword", "OperatorPasswordHash", "DatabasePassword"):
             yield data[key].encode()

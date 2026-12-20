@@ -352,6 +352,17 @@ static async Task RunDevice(
         if (options.Scenario != "malformed")
         {
             discarded += pending.Put(report.report_id, report);
+            log(
+                new
+                {
+                    event_type = "queued",
+                    report.device_id,
+                    report.report_id,
+                    report.measured_at,
+                    buffer_size = pending.Count,
+                    discard_count = discarded,
+                }
+            );
         }
         if (await Connect())
         {
