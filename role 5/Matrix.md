@@ -1,4 +1,6 @@
-# D1 acceptance matrix
+# D1 acceptance matrix (earlier run)
+
+See [current results](Results.md) for the merged release candidate.
 
 Run IDs refer to 20 December 2026 UTC directories in evidence/iaq-test. Pass applies to the stated check only. Raw logs remain local. The two integration runs overlap in coverage.
 

@@ -4,6 +4,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import time
@@ -59,7 +60,7 @@ def dashboard(report):
         )
         pin = base64.b64encode(hashlib.sha256(der).digest()).decode()
         browser = pw.chromium.launch(
-            channel="msedge", args=["--ignore-certificate-errors-spki-list=" + pin]
+            channel=os.getenv("WOKWI_BROWSER", "msedge"), args=["--ignore-certificate-errors-spki-list=" + pin]
         )
         page = browser.new_page()
         page.goto(origin)
@@ -279,6 +280,6 @@ if __name__ == "__main__":
         },
     )
     with serial.serial_for_url(
-        "rfc2217://localhost:29417", baudrate=115200, timeout=0.4
+        "rfc2217://127.0.0.1:29417", baudrate=115200, timeout=0.4
     ) as ser:
         {"trace": trace, "fault": fault, "drain": drain}[args.stage]()

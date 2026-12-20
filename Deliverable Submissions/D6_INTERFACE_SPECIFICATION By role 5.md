@@ -1,6 +1,6 @@
 # D6: Interface specification
 
-Role 2 prepared the original v0.1 contract on 17 December 2026. Role 5 now owns the submission, including a runnable Postman collection and a sanitized environment. [Role 1 verified Wokwi](../VERIFICATION.md) on 20 December. Independent collection results are pending.
+Role 2 prepared the original v0.1 contract on 17 December 2026. Role 5 now owns the submission, including a runnable Postman collection and a sanitized environment. [Role 1 verified Wokwi](../VERIFICATION.md) on 20 December. See the [independent results](#postman-handoff) for the merged revision.
 
 Use the [MQTT interface](#mqtt-interface) for device traffic and the [HTTP API](#http-api) for dashboard and operator requests. The API has no telemetry write route.
 
@@ -240,6 +240,34 @@ Application errors usually contain `{"error":"Unknown device or command"}` or an
 
 ## Postman handoff
 
-Role 5 owns the collection, placeholder environment and independent results. These remain pending. Follow the [Role 5 procedure](../ROLE_5_IMPLEMENTATION_GUIDE.md#7-build-the-postman-collection-as-a-new-output) against the isolated deployment. Check the session sequence, successful requests and failure cases above. Keep the cookie jar enabled and exclude credentials, cookies and tokens from exports.
+Import the [collection](../role%205/Airspace.postman_collection.json) and [blank environment](../role%205/Airspace.postman_environment.json). Follow the [private setup](../role%205/README.md#postman). Run in order to maintain the session, refresh CSRF and restore settings. Never export the populated environment.
 
-Role 5 coordinates contract changes with the implementation owners and asks Role 2 about requirements when needed. Update D6 and the [D1 acceptance mapping](D1_REQUIREMENTS%20By%20role%202.md#planned-acceptance-checks) when routes, schemas, broker policies or timing change. Record test outcomes in the [verification register](../VERIFICATION.md).
+Role 5, [92d4f977c8fa](../role%205/Results.md), Newman 6.2.3 against HTTPS 18443 on 20 December 2026 at 09:27:16 UTC. The table maps each request to its named collection assertion. Negative cases pass when the service denies the request as specified.
+
+| # | Method and path | Assertion | Expected | Actual | Result |
+|---|---|---|---|---|---|
+| 1 | `GET /healthz` | Healthy dependencies | 200 | 200 | PASS |
+| 2 | `GET /api/session` | Anonymous session | 200 | 200 | PASS |
+| 3 | `GET /api/devices` | Private devices | 401 | 401 | PASS |
+| 4 | `POST /api/login` | Operator login | 200 | 200 | PASS |
+| 5 | `GET /api/session` | Refresh token | 200 | 200 | PASS |
+| 6 | `GET /api/devices` | Ten rooms | 200 | 200 | PASS |
+| 7 | `GET /api/devices/room-05/latest` | Latest response | 200 | 200 | PASS |
+| 8 | `GET /api/devices/room-05/history?pageSize=2` | Bounded history | 200 | 200 | PASS |
+| 9 | `GET /api/devices/room-05/history?pageSize=501` | Reject oversized page | 400 | 400 | PASS |
+| 10 | `GET /api/devices/room-05/alerts` | Alert episodes | 200 | 200 | PASS |
+| 11 | `GET /api/devices/room-99/latest` | Unknown device | 404 | 404 | PASS |
+| 12 | `GET /api/devices/room-05/settings` | Save original | 200 | 200 | PASS |
+| 13 | `PUT /api/devices/room-05/settings` | Missing token | 403 | 403 | PASS |
+| 14 | `PUT /api/devices/room-05/settings` | Invalid threshold | 400 | 400 | PASS |
+| 15 | `PUT /api/devices/room-05/settings` | Change threshold | 200 | 200 | PASS |
+| 16 | `GET /api/devices/room-05/settings` | Confirm change | 200 | 200 | PASS |
+| 17 | `PUT /api/devices/room-05/settings` | Restore limits | 200 | 200 | PASS |
+| 18 | `GET /api/devices/room-05/settings` | Verify restoration | 200 | 200 | PASS |
+| 19 | `POST /api/devices/room-05/status` | Request status | 202 | 202 | PASS |
+| 20 | `GET /api/devices/room-05/status/{{command}}` | Match command | 200 | 200 | PASS |
+| 21 | `POST /api/logout` | Logout | 200 | 200 | PASS |
+| 22 | `GET /api/session` | Session closed | 200 | 200 | PASS |
+| 23 | `GET /api/devices` | Access revoked | 401 | 401 | PASS |
+
+The [permission checks](../role%205/permissions.py) also verified anonymous denial on all eight device routes and logout, empty login rejection, missing CSRF on status creation and an unknown status UUID. [Resilience checks](../scripts/verify_resilience.py) cover the login budget and MQTT denials. A 202 confirms submission. The [Wokwi trace](../role%205/Results.md#wokwi) verifies the device reply separately.

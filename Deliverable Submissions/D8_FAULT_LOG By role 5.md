@@ -1,5 +1,22 @@
 # D8 – Fault log and lessons
 
+## Candidate 92d4f977c8fa, 20 December 2026
+
+[Run log](../role%205/Results.md) · [D6 request results](D6_INTERFACE_SPECIFICATION%20By%20role%205.md#postman-handoff)
+
+| Symptom | Cause and action | Retest and lesson |
+|---|---|---|
+| Postman login 400 and subsequent 401 | Empty login fields left the session anonymous. Select the isolated environment and populate credentials locally. | User confirmed the interactive run. permissions.py reproduced 400 with empty values and authenticated with valid ones. Check the first failed request before diagnosing later ones. |
+| Equal-time rows appeared out of order at 09:24:01 UTC | The first test assumed insertion order. D6 specifies database ID for ties. Query SQL by measured_at, id with a fixed API window. | 09:24:31 UTC, all four IDs matched across two pages twice. Test the documented tie-breaker. |
+| Missing first ACK | Wokwi suppressed the ACK for 000002. The queue retained the ID and retried. | Duplicate confirmed at 09:21:56 with one history row. A publish alone cannot prove storage. |
+| Malformed message and invalid measurement | Inject both separately. Drop malformed JSON and exclude invalid readings from live decisions. | Seven rows remained after malformed input, four alerts stayed active until two normal reports. Distinguish invalid data from a parsing failure. |
+| Backend or database unavailable | Stop each isolated dependency separately. Restart and retry the original ID. | Integration and persistence checks at 09:20 passed without premature ACK. Preserve pending data across transient service failures. |
+| First follow-up burst failed at 09:27:33 UTC | A client lost its MQTT connection just after broker restart. The precise cause is unconfirmed. Let the stack settle and rerun with fresh clients. | All ten SQL counts were one at 09:28:17. A single successful health check does not guarantee every client remains connected. |
+| Broker link lost | Isolate the test broker, verify no ACK or row, restore its network alias and retry. | Same ID stored after 1.136 s. Keep the original ID until confirmation. |
+| Two missing reports during overload | Queue capacity was 60 for 62 offline samples. Restore the connection and compare IDs with SQL. | 60 retained IDs delivered, two oldest evicted. Reboot reset both counters. Monitor drops before restarting. |
+
+## Earlier runs
+
 Role 5 ran the following checks against iaq-test. Reproduce with the commands in README. Test failures and deliberate outages have different causes.
 
 ## Test environment incidents

@@ -1,4 +1,6 @@
-# Wokwi acceptance, 20 December 2026
+# Wokwi acceptance, 20 December 2026 (earlier run)
+
+See [current results](Results.md) for the merged release candidate.
 
 Role 5 local automated run on macOS, revision 3aa80d3, firmware from cf5a9f6. VS Code Wokwi 5.0.1, ESP32-C3, room-01, boot 0CC25CA5. The firmware generates synthetic measurements. PlatformIO built the project using the isolated room credentials and CA with host.wokwi.internal port 18883. Use HTTPS port 18443. Keep the header, binary and credentials private.
 

@@ -1,6 +1,6 @@
 # IAQ submission index
 
-Role 5 can begin independent verification. Use one [release archive](../RELEASE.md) and record its manifest revision on every result. The [developer results](../VERIFICATION.md) explain what to reproduce. Only the independent tester should change verdicts in the [acceptance matrix](../role%202/REQUIREMENTS_MATRIX.md).
+See the [Role 5 results and scope](../role%205/Results.md). Use one [release archive](../RELEASE.md) and record its manifest revision on every result. The [developer results](../VERIFICATION.md) explain what to reproduce. Only the independent tester should change verdicts in the [acceptance matrix](../role%202/REQUIREMENTS_MATRIX.md).
 
 ## Technical dossier
 
@@ -12,8 +12,8 @@ Role 5 can begin independent verification. Use one [release archive](../RELEASE.
 | [D4. Wiring](D4_WIRING_REFERENCE%20By%20role%203.md) | Role 3 | Actual Wokwi serial connections and separate prototype pin table included. |
 | [D5. Database](D5_DATABASE_DESIGN%20By%20role%204.md) | Role 4 | Schema, keys, indexes and queries documented. |
 | [D6. Interfaces](D6_INTERFACE_SPECIFICATION%20By%20role%205.md) | Role 5 | Role 2 supplied the draft. Check every route and permission, attach the runnable Postman collection, a blank environment and pass/fail output. |
-| D7. Screenshots and demo | Role 5 | Add captioned main screens and a script pairing each action with its expected result. |
-| D8. Fault log and lessons | Role 5 | Record each symptom, cause, fix, evidence, retest and lesson. Include failed runs. |
+| [D7. Screenshots and demo](D7_DEMO%20By%20role%205.md) | Role 5 | Add captioned main screens and a script pairing each action with its expected result. |
+| [D8. Fault log and lessons](D8_FAULT_LOG%20By%20role%205.md) | Role 5 | Record each symptom, cause, fix, evidence, retest and lesson. Include failed runs. |
 
 Keep D7 and D8 here with the suffix ` By role 5` before the extension. Keep live credentials and raw private logs outside the package.
 

@@ -1,6 +1,8 @@
 # Group 3 testing and presentation
 
-Role 5 automated rerun on 20 December 2026, base cf5a9f6 plus the loopback fix in this branch. macOS arm64, Python 3.12, .NET SDK 10.0.405, Docker Desktop Linux containers. Codex executed the tests locally for Role 5. These results cover simulated traffic and real services. The ESP32-C3 firmware compiled with PlatformIO. See [Wokwi acceptance](Wokwi.md) for the subsequent ESP32 run.
+Start with the [current acceptance results](Results.md) and [requirements matrix](../role%202/REQUIREMENTS_MATRIX.md).
+
+Earlier Role 5 automated rerun on 20 December 2026, base cf5a9f6 plus the loopback fix in this branch. macOS arm64, Python 3.12, .NET SDK 10.0.405, Docker Desktop Linux containers. Codex executed the tests locally for Role 5. These results cover simulated traffic and real services. The ESP32-C3 firmware compiled with PlatformIO. See [Wokwi acceptance](Wokwi.md) for the subsequent ESP32 run.
 
 ## Reproduce
 
@@ -21,10 +23,13 @@ python scripts/verify_persistence.py
 python tests/browser_smoke.py
 python tests/ui_polish_smoke.py
 python scripts/verify_timing.py
+python 'role 5/boundaries.py'
+python 'role 5/permissions.py'
+python scripts/verify_resilience.py burst precision malformed network auth
 python 'role 5/scenarios.py'
 ```
 
-Stop on failure and check health before continuing. Keep evidence/iaq-test and .secrets private. The original scripts retain their author labels. See [the matrix](Matrix.md) for the independent run index and [D8](D8.md) for incidents.
+Run Postman before the auth test or wait a minute afterwards. Stop on failure and check health before continuing. Keep evidence/iaq-test and .secrets private. The original scripts retain their author labels. See [the matrix](Matrix.md) for the independent run index and [D8](../Deliverable%20Submissions/D8_FAULT_LOG%20By%20role%205.md) for incidents.
 
 ## Postman
 
@@ -34,4 +39,4 @@ Newman executed all 23 assertions successfully, including denied requests and re
 
 ## Team handoff
 
-Keep screenshots, slides and the silent backup video together outside Git. See [D7](D7.md) for the sequence. Role 2 can use the matrix for self-assessment. Role 4 can include the reviewed files in the internal package.
+Keep slides and backup videos private. D7 contains two reviewed dashboard captures. See [D7](../Deliverable%20Submissions/D7_DEMO%20By%20role%205.md) for the sequence. Role 2 can use the matrix for self-assessment. Role 4 can include the reviewed files in the internal package.
