@@ -6,7 +6,7 @@ Use this guide to prepare acceptance cases, run the existing checks, build the P
 
 ## What to do first
 
-Reserve the isolated deployment. Read the [verification register](VERIFICATION.md) and independently repeat the source, integration, persistence, browser and timing checks in section 6. Record your revision and results separately. Start the Postman collection using [D6](role%202/D6_INTERFACE_SPECIFICATION.md) now. Add firmware evidence when Role 3 connects Wokwi.
+Reserve the isolated deployment. Read the [verification register](VERIFICATION.md) and independently repeat the source, integration, persistence, browser and timing checks in section 6. Record your revision and results separately. Start the Postman collection using [D6](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) now. Repeat the [live Wokwi checks](role%201/PHASE_4B_LIVE.md#prepare-a-fresh-checkout) yourself. Follow the [submission index](Deliverable%20Submissions/README.md) for final ownership and evidence.
 
 ## What you must deliver
 
@@ -22,12 +22,12 @@ Use [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3) as the only projec
 | Input | Purpose |
 |---|---|
 | [README.md](README.md) | Environment setup and commands |
-| [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) | MQTT and HTTP requests, responses and errors |
+| [D6 interface specification](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) | MQTT and HTTP requests, responses and errors |
 | [STATUS.md](STATUS.md) | Implemented code and open acceptance |
 | [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) | Requirements/contract review and integration ownership |
 | [Role 3 guide](ROLE_3_IMPLEMENTATION_GUIDE.md) | Firmware milestones, fault controls and expected handoff |
-| [D3 system architecture](role%201/D3_SYSTEM_ARCHITECTURE.md) | Components, deployment, security and source boundaries |
-| [D5 database design](role%204/D5_DATABASE_DESIGN.md) | Full field dictionary, constraints/indexes, transactions and retention expectations |
+| [D3 system architecture](Deliverable%20Submissions/D3_SYSTEM_ARCHITECTURE%20By%20role%201.md) | Components, deployment, security and source boundaries |
+| [D5 database design](Deliverable%20Submissions/D5_DATABASE_DESIGN%20By%20role%204.md) | Full field dictionary, constraints/indexes, transactions and retention expectations |
 | [Unit test project](tests/Iaq.Tests/Iaq.Tests.csproj) | Existing source-level checks |
 | [Integration script](scripts/verify_integration.py) | Real HTTPS/MQTT/database checks using test devices |
 | [Persistence script](scripts/verify_persistence.py) | Schema, cleanup fixtures, database loss, ACL and retained-publication checks |
@@ -35,7 +35,7 @@ Use [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3) as the only projec
 | [Functional browser script](tests/browser_smoke.py) | Current data, history, settings, status, display latency and mobile checks |
 | [Static UI script](tests/ui_polish_smoke.py) | Artwork/chart/responsive behavior and a browser-boundary failure fixture |
 
-Use the [D1 requirements](role%202/D1_REQUIREMENTS.md) and the requirements matrix reviewed by Role 2 to map each test to its acceptance check. For the team self-assessment, use the testing criterion in [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view). Link the test plan, automated results, four adverse scenarios and trial log. Flag missing evidence.
+Use the [D1 requirements](Deliverable%20Submissions/D1_REQUIREMENTS%20By%20role%202.md) and the requirements matrix reviewed by Role 2 to map each test to its acceptance check. For the team self-assessment, use the testing criterion in [Chapter 5, section 5.4.1](https://drive.google.com/file/d/1z24tpr_-igPmzK0Ida3h0qiegjKoP1f0/view). Link the test plan, automated results, four adverse scenarios and trial log. Flag missing evidence.
 
 Firmware, Wokwi project files, a Postman collection and independent acceptance reports are future outputs. Do not treat them as existing files to download.
 
@@ -280,7 +280,7 @@ Before exporting, remove actual username/password values where private, tokens, 
 
 ## 8. Create a requirement-linked test matrix
 
-The IDs below are local test IDs. Review the D1 mapping with Role 2. AT numbers refer to [D1 acceptance checks](role%202/D1_REQUIREMENTS.md#planned-acceptance-checks). Start each as not run. Use valid preconditions so one failed guard does not hide the behavior under test.
+The IDs below are local test IDs. Review the D1 mapping with Role 2. AT numbers refer to [D1 acceptance checks](Deliverable%20Submissions/D1_REQUIREMENTS%20By%20role%202.md#planned-acceptance-checks). Start each as not run. Use valid preconditions so one failed guard does not hide the behavior under test.
 
 | ID | D1 check | Case | Required observation |
 |---|---|---|---|

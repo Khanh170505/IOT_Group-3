@@ -1,7 +1,7 @@
 # Requirements and Acceptance Matrix (Role 2)
 
 Status: Draft baseline (initial Role 5 independent results pending).
-Base rules: `role 2/D1_REQUIREMENTS.md` and `role 2/D6_INTERFACE_SPECIFICATION.md`.
+Base rules: `Deliverable Submissions/D1_REQUIREMENTS By role 2.md` and `Deliverable Submissions/D6_INTERFACE_SPECIFICATION By role 5.md`.
 Test case reference: `ROLE_5_IMPLEMENTATION_GUIDE.md` (Section 8).
 Allowed Result values: `Not run` | `Pass` | `Fail` | `Blocked`.
 

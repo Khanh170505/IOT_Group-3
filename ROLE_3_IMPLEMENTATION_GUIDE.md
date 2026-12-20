@@ -4,7 +4,7 @@ Updated on 17 December 2026. Language: English. Audience: the teammate responsib
 
 Use this guide to build the simulated device, connect it to the existing server, and hand over a reproducible firmware project. Work through the milestones in order. Each milestone states what you must demonstrate before continuing.
 
-This is an implementation guide, not a record of completed firmware tests. Firmware, Wokwi connectivity, and gateway access remain unverified until you produce the evidence below. The backend behavior described here was checked against the source in IOT_Group-3. Role 2 must review and finalize the [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md).
+This is an implementation guide, not a record of completed firmware tests. Firmware, Wokwi connectivity, and gateway access remain unverified until you produce the evidence below. The backend behavior described here was checked against the source in IOT_Group-3. Role 2 must review and finalize the [D6 interface specification](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md).
 
 ## What to do first
 
@@ -13,7 +13,7 @@ Agree on a deployment and room ID with Role 1. Verify gateway access before buil
 ## What you must deliver
 
 - [ ] Reproducible Wokwi firmware, pinned build configuration and D4 diagram and pin table.
-- [ ] Reviewed [D2 reference design](role%203/D2_BILL_OF_MATERIALS.md) and a clear account of which connections D4 actually simulates.
+- [ ] Reviewed [D2 reference design](Deliverable%20Submissions/D2_BILL_OF_MATERIALS%20By%20role%203.md) and a clear account of which connections D4 actually simulates.
 - [ ] First report trace and firmware retry, overflow, restart and status results for Role 5.
 
 ## 1. Start with the correct scope
@@ -44,7 +44,7 @@ Read these files before writing the transport or payload code:
 | Runnable source | [IOT_Group-3 repository](https://github.com/Khanh170505/IOT_Group-3) | Clone this repository for firmware integration |
 | Setup instructions | [README.md](https://github.com/Khanh170505/IOT_Group-3/blob/main/README.md) | Dependencies, startup, credentials, and verification commands |
 | Current work status | [STATUS.md](https://github.com/Khanh170505/IOT_Group-3/blob/main/STATUS.md) | Implemented server behavior and outstanding acceptance |
-| Implemented device contract | [D6 interface specification](role%202/D6_INTERFACE_SPECIFICATION.md) | Review telemetry, ack, command/status, replay and API behavior with Role 2 |
+| Implemented device contract | [D6 interface specification](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md) | Review telemetry, ack, command/status, replay and API behavior with Role 2 |
 | Scope and assignments | [Remaining work by role in STATUS](https://github.com/Khanh170505/IOT_Group-3/blob/main/STATUS.md#remaining-work-by-role) | Current ownership, firmware outputs and open acceptance |
 | Telemetry validation | `backend/Iaq.Api/Domain/Telemetry.cs` and `StrictUtcConverter.cs` | Exact field names, types, ranges, and timestamp rules |
 | Stored ack and status handling | `backend/Iaq.Api/Services/Ingestion.cs` | Duplicate comparison, freshness, and reply matching |
@@ -52,7 +52,7 @@ Read these files before writing the transport or payload code:
 
 Use IOT_Group-3 as the only project repository. Every required project input is in its README, STATUS, D6 or source. This guide is included at the repository root and also contains the payloads and implementation steps below. No separate contract or design file must be obtained from another repository.
 
-The repository contains README.md, STATUS.md and guides for roles 2, 3 and 5. Read README for setup and D6 for the current contract; use STATUS to track implementation and acceptance. Coordinate interface decisions with the [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) and independent verification with the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md). Private credentials and CA files are generated locally. The proposed firmware files described later are outputs you still need to build, not missing prerequisites to download.
+The repository contains README.md, STATUS.md and guides for roles 2, 3 and 5. Read README for setup and D6 for the current contract; use STATUS to track implementation and acceptance. Coordinate interface decisions with the [Role 2 guide](ROLE_2_IMPLEMENTATION_GUIDE.md) and independent verification with the [Role 5 guide](ROLE_5_IMPLEMENTATION_GUIDE.md). Private credentials and CA files are generated locally. The firmware and D4 are in the package. Use the [live verification procedure](role%201/PHASE_4B_LIVE.md#prepare-a-fresh-checkout) for a fresh run.
 
 Confirm these inputs with Role 1 before the first connection:
 
@@ -515,7 +515,7 @@ For each test, record the revision, setup, input/scenario, expected result, obse
 
 ## 19. Prepare D2/D4 and the handoff
 
-Review the existing [D2 bill of materials](role%203/D2_BILL_OF_MATERIALS.md) with Role 2. Its purchase notes describe the reference design only. Record differences between the reference board and the Wokwi model in D4.
+Review the existing [D2 bill of materials](Deliverable%20Submissions/D2_BILL_OF_MATERIALS%20By%20role%203.md) with Role 2. Its purchase notes describe the reference design only. Record differences between the reference board and the Wokwi model in D4.
 
 For D4, provide the actual Wokwi diagram, toolchain configuration, and connection table. State which values are generated in firmware. If no I2C path is executed, mark that path as not simulated and explain the mock boundary. A decorative sensor image is not a tested driver.
 

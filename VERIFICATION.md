@@ -110,7 +110,7 @@ The test project retained its credentials after restart. The everyday database s
 
 ## D6 interface review
 
-On 17 December, Role 1 checked all 12 [HTTP operations](role%202/D6_INTERFACE_SPECIFICATION.md#http-api) on the isolated deployment described above using a Python HTTPS client with the test CA. The check read the device list, latest reading, history, alerts and settings, then submitted the existing settings unchanged. It verified login, logout, health and status polling. With no responder, the command changed from pending to timeout on a poll after 16 seconds.
+On 17 December, Role 1 checked all 12 [HTTP operations](Deliverable%20Submissions/D6_INTERFACE_SPECIFICATION%20By%20role%205.md#http-api) on the isolated deployment described above using a Python HTTPS client with the test CA. The check read the device list, latest reading, history, alerts and settings, then submitted the existing settings unchanged. It verified login, logout, health and status polling. With no responder, the command changed from pending to timeout on a poll after 16 seconds.
 
 The server returned 400 for invalid limits and oversized pages, 401 for an unauthenticated read, 403 for a missing CSRF token and 404 for a malformed command ID. This local check did not exercise every error path. Role 5 still owns the independent Postman run.
 
@@ -125,7 +125,7 @@ On 17 December 2026, the [Role 4 recovery procedure](ROLE_4_IMPLEMENTATION_GUIDE
 - The persistence suite recorded live migrations, indexes and duplicate counts. It exercised cleanup with eight-day-old fixtures. A full schema comparison, application recovery and seven days of continuous operation require separate evidence.
 - The offline check timed the backend response when reports stopped. It does not establish 24-hour stability or end-to-end dashboard latency.
 
-See the [acceptance checklist](STATUS.md#integration-and-acceptance-checklist) and [D1 acceptance checks](role%202/D1_REQUIREMENTS.md#planned-acceptance-checks) for outstanding work.
+See the [acceptance checklist](STATUS.md#integration-and-acceptance-checklist) and [D1 acceptance checks](Deliverable%20Submissions/D1_REQUIREMENTS%20By%20role%202.md#planned-acceptance-checks) for outstanding work.
 
 ## Reproduce the checks
 

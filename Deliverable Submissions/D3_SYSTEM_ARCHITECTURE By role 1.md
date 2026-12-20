@@ -29,6 +29,12 @@ The [verification register](../VERIFICATION.md) distinguishes device results fro
 
 The backend and local helper target .NET 10. The backend project references Npgsql/EF Core 10.0.4 and MQTTnet 4.3.7.1207. Compose specifies PostgreSQL 17 and Mosquitto 2 images. [global.json](../global.json) specifies the host SDK. These are configuration facts, not a cross-platform acceptance result.
 
+### Alternatives and operating limits
+
+One device publishes a small report each minute and receives status requests between samples. MQTT subscriptions let the backend send a command immediately. HTTP polling would add periodic requests or make the operator wait for the next poll. QoS 1 permits duplicates. The report key and a separate stored acknowledgement cover retry and database commit. A Wi-Fi simulation fits the local network and the small traffic volume. A battery radio and a separate gateway would add equipment without testing another requirement.
+
+PostgreSQL keeps report uniqueness, latest state and alert changes in one transaction. A flat file would require separate concurrency and recovery logic. Local Compose avoids a paid cloud account, service quotas and a mandatory WAN route for the backend. The deployment still depends on PostgreSQL-specific SQL, EF migrations and a licensed simulator for firmware runs. A database change requires migration work. The C# publisher can rehearse the server without Wokwi but cannot establish firmware behaviour.
+
 ## 3. Four layers and simulation boundary
 
 ```mermaid
@@ -49,12 +55,12 @@ flowchart TD
     subgraph Application["4. Application layer"]
         B["Browser: static English dashboard"]
     end
-    W <-->|"MQTT/TLS"| G
-    G <--> L
-    P <--> L
-    L <--> M
-    M <--> A
-    A <--> D
+    W <-->|"Simulated Wi-Fi, MQTT/TLS"| G
+    G <-->|"TCP forwarding, MQTT/TLS"| L
+    P <-->|"MQTT/TLS over TCP"| L
+    L <-->|"MQTT/TLS over TCP"| M
+    M <-->|"MQTT/TLS over TCP"| A
+    A <-->|"PostgreSQL over private Docker network"| D
     B <-->|"HTTPS: REST, cookie and CSRF"| A
 ```
 
@@ -78,7 +84,7 @@ The firmware targets one sample per 60 seconds and checks reconnect and retry ti
 | Deployment | [compose.yaml](../compose.yaml), [Dockerfile](../backend/Iaq.Api/Dockerfile) | Images, private network, volumes, loopback ports and backend build/runtime |
 | Setup/publisher | [SetupTool](../simulator/SetupTool/Program.cs), [publisher](../simulator/Iaq.Publisher/Program.cs) | Local private account generation and labeled test measurements |
 
-Role 1 owns server/dashboard/integration and D3. Role 4 owns persistence and [D5](../role%204/D5_DATABASE_DESIGN.md). Role 2 reviews requirements/contracts. Role 3 supplies firmware/Wokwi. Role 5 performs independent acceptance.
+Role 1 owns server/dashboard/integration and D3. Role 4 owns persistence and [D5](D5_DATABASE_DESIGN%20By%20role%204.md). Role 2 reviews requirements/contracts. Role 3 supplies firmware/Wokwi. Role 5 performs independent acceptance.
 
 ## 5. Deployment topology
 
@@ -109,7 +115,7 @@ Wire JSON uses exact snake_case names, required fields, strict numeric types and
 
 Backend publications use QoS 1. Role 3 must document its library's actual QoS support. All publications use retain=false; the broker rejects retained publishing. The application stored acknowledgement confirms commit independently of MQTT broker acknowledgements.
 
-The current contract and examples are in [D6 interface specification](../role%202/D6_INTERFACE_SPECIFICATION.md). Role 2 must review/finalize them with the owners.
+The current contract and examples are in [D6 interface specification](D6_INTERFACE_SPECIFICATION%20By%20role%205.md). Role 5 verifies the examples and prepares the final D6 submission.
 
 ### HTTPS operator interface
 
@@ -157,7 +163,7 @@ Each device has server-side thresholds and four per-metric alert states. Default
 
 Two fresh breaches activate an alert; two fresh normal reports clear it. Invalid/nonfresh newly stored data resets pending counts while preserving active alerts. Exact duplicates leave streaks unchanged. Updating a threshold resets pending counts for changed metrics; it does not immediately clear an active alert.
 
-The firmware does not receive threshold-setting commands. Saved settings are confirmed by the backend/API/UI. See [D5](../role%204/D5_DATABASE_DESIGN.md) for persistent state and transaction details.
+The firmware does not receive threshold-setting commands. Saved settings are confirmed by the backend/API/UI. See [D5](D5_DATABASE_DESIGN%20By%20role%204.md) for persistent state and transaction details.
 
 ## 9. Device status and liveness
 
@@ -213,8 +219,8 @@ Existing unit, integration, persistence, timing and browser scripts are availabl
 - [Role 3](../ROLE_3_IMPLEMENTATION_GUIDE.md): actual firmware and gateway integration.
 - [Role 5](../ROLE_5_IMPLEMENTATION_GUIDE.md): independent acceptance and presentation.
 
-Role 1 [verified the Wokwi path](PHASE_4B_LIVE.md) and repeated it on the combined build. Independent Role 5 acceptance, the duration trials, cross-platform checks and external reproduction remain open.
+Role 1 [verified the Wokwi path](../role%201/PHASE_4B_LIVE.md) and repeated it on the combined build. Independent Role 5 acceptance, the duration trials, cross-platform checks and external reproduction remain open.
 
 ## 14. Document maintenance
 
-Update this D3 after an agreed architecture, deployment, source boundary or interface change. Role 1 reviews the technical description with Roles 2/3/4 and the accepted test version. Keep [D5](../role%204/D5_DATABASE_DESIGN.md), README and STATUS consistent. The document is an implemented-design description, not a certificate of final course acceptance.
+Update this D3 after an agreed architecture, deployment, source boundary or interface change. Role 1 reviews the technical description with Roles 2/3/4 and the accepted test version. Keep [D5](D5_DATABASE_DESIGN%20By%20role%204.md), README and STATUS consistent. The document is an implemented-design description, not a certificate of final course acceptance.

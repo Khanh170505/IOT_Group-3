@@ -2,7 +2,7 @@
 
 Project: Indoor Air Quality Monitoring, Group 3. Owner: Role 4, Database and Documentation. Reviewed on 06 December 2026. Edition: simulation-only.
 
-This is a standalone database report for [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3). It describes the schema implemented by EF Core and the application rules around it. The server architecture is in [D3](../role%201/D3_SYSTEM_ARCHITECTURE.md).
+This is a standalone database report for [IOT_Group-3](https://github.com/Khanh170505/IOT_Group-3). It describes the schema implemented by EF Core and the application rules around it. The server architecture is in [D3](D3_SYSTEM_ARCHITECTURE%20By%20role%201.md).
 
 ## 1. Technical authority and review boundary
 
@@ -283,4 +283,4 @@ This D5 was reviewed against all six business-table definitions, the EF infrastr
 
 Remaining acceptance includes actual Wokwi report/ack/database matching, independent Role 5 tests, application checks on restored data, receiving-machine reproduction, and real 24-hour/seven-day trials. Document availability does not close those conditions.
 
-Role 4 maintains this report and the schema snapshot after agreed persistence changes. Role 1 integrates storage into the server; Role 2 reviews meanings; Role 3 preserves report identity/times; Role 5 independently verifies outcomes. Keep [README](../README.md), [STATUS](../STATUS.md) and [D3](../role%201/D3_SYSTEM_ARCHITECTURE.md) consistent.
+Role 4 maintains this report and the schema snapshot after agreed persistence changes. Role 1 integrates storage into the server; Role 2 reviews meanings; Role 3 preserves report identity/times; Role 5 independently verifies outcomes. Keep [README](../README.md), [STATUS](../STATUS.md) and [D3](D3_SYSTEM_ARCHITECTURE%20By%20role%201.md) consistent.

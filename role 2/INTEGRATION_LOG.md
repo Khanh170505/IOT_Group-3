@@ -59,7 +59,7 @@ Mosquitto maps the authenticated username to the effective client ID. Do not run
 
 | Date | Version | Old rule | New rule | Reason | Affected files / tests | Agreed by |
 |---|---|---|---|---|---|---|
-| 2026-12-18 | D1 v1.1 / D6 v0.1 | Older D1/D6 wording differed on edge-case details | Aligned D1 with current D6 rules | Keep single consistent contract across Roles 1–5 | `role 2/D1_REQUIREMENTS.md`, `role 2/D6_INTERFACE_SPECIFICATION.md` | Role 2 (team review pending) |
+| 2026-12-18 | D1 v1.1 / D6 v0.1 | Older D1/D6 wording differed on edge-case details | Aligned D1 with current D6 rules | Keep single consistent contract across Roles 1–5 | `Deliverable Submissions/D1_REQUIREMENTS By role 2.md`, `Deliverable Submissions/D6_INTERFACE_SPECIFICATION By role 5.md` | Role 2 (team review pending) |
 
 ## 6. Week 12 Self-Assessment & Course Items (Pending)
 

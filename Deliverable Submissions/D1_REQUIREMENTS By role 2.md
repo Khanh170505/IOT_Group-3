@@ -62,7 +62,7 @@ The same dashboard supports mobile browsers. Email alerts, automatic ventilation
 
 ## Validation and interface constraints
 
-These quantitative bounds are aligned with [D6](D6_INTERFACE_SPECIFICATION.md). Exact topics, payloads, HTTP paths and error precedence are governed by D6.
+These quantitative bounds are aligned with [D6](D6_INTERFACE_SPECIFICATION%20By%20role%205.md). Exact topics, payloads, HTTP paths and error precedence are governed by D6.
 
 | Area | Constraint |
 |---|---|
@@ -112,7 +112,7 @@ Physical procurement, assembly, electrical testing, sensor calibration and accur
 
 D5 documents database structure, storage constraints and retention. D6 specifies MQTT and HTTP interfaces, message formats, validation, errors, acknowledgements, retry behaviour and timing.
 
-Role 2 reviews the implemented interfaces with Roles 1 and 4 and publishes versioned D6 examples. Role 3 verifies Wokwi compatibility, including the gateway route and recovery timing. Role 5 uses the agreed examples to record acceptance results. Role 2 checks proposed requirement changes against D1 and updates the affected design documents and tests.
+Role 5 maintains the D6 submission and its Postman examples with the implementation owners. Role 3 verifies Wokwi compatibility, including the gateway route and recovery timing. Role 5 uses the agreed examples to record acceptance results. Role 2 checks proposed requirement changes against D1 and updates the affected design documents and tests.
 
 ## Version history
 
