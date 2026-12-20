@@ -90,7 +90,7 @@ def auth():
         client.tls_set_context(ssl.create_default_context(cafile=ca))
         replies = []
         client.on_connect = lambda c, u, f, reason, p: replies.append(reason.value)
-        client.connect("localhost", MQTT_PORT)
+        client.connect("127.0.0.1", MQTT_PORT, bind_address="127.0.0.1")
         client.loop_start()
         try:
             assert eventually(lambda: replies) in ([134], [135])
