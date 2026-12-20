@@ -2,7 +2,7 @@
 
 Role 1, Software Lead, 20 December 2026
 
-**Simulator fallback passed. Wokwi acceptance remains open.** PlatformIO built the ESP32-C3 firmware. No Wokwi CLI token, installed simulator extension or active host gateway was available. I did not upload a credential-bearing image to a remote simulator. The zero-byte Role 3 report remains unchanged. Its existence does not substantiate the completion claims in the original STATUS at cf5a9f6.
+**Wokwi offline checks and host integration passed. Direct Wokwi MQTT delivery remains open.** After the initial host run the operator configured Wokwi CLI access. The [Wokwi follow-up](PHASE_4B_WOKWI.md) records the ESP32-C3 results separately. The host trace below is the only database trace in this report. The zero-byte Role 3 report remains unchanged. Its existence does not substantiate the completion claims in the original STATUS at cf5a9f6.
 
 ## What ran
 
@@ -31,13 +31,13 @@ Report `room-01-CF69B3D2-000002` measured 25 °C, 50% RH, 600 ppm eCO2 and AQI 2
 | Reboot | Serial reboot exited the host process. A fresh process generated boot 987E1C69 and sequence 000001. The original SQL row survived. |
 | Status | Three UUID-correlated requests returned buffer/discard counts of 0/0, 60/2 and 0/0 in 125, 141 and 141 ms. |
 
-## Defects and limits
+## Defects and limits of the host run
 
 MQTT 2.6.0 can dispatch callbacks while waiting for PUBACK. On the original firmware a synchronous ack erased the front report and the subsequent timestamp write modified the next report. The two-item regression failed on `cf5a9f6` and passed after copying the ID and stamping the attempt before publish. Status commands now queue up to 16 UUIDs for the main loop. The host rejects nested publishes. Failed subscriptions trigger disconnect, Wi-Fi auto-reconnect is explicit and the TLS handshake timeout is five seconds. The malformed command now sends truncated JSON. The new lose_ack command makes an unchanged retry reproducible.
 
 The original backend acknowledged report `room-01-06C9E370-000002` at 05:48:22.2654494 UTC and its duplicate at 05:48:22.265449 UTC. PostgreSQL stores microseconds. The shared Phase 5 fix truncates once before insertion. Use that commit once. The final run required exact ack equality except for the duplicate flag.
 
-Static D6 review found all ten telemetry fields, numeric types, UTC and boot/sequence IDs, device topics, QoS 1, retain false, CA configuration, stored-ack matching and bounded RAM replay. The 2048-byte MQTT buffer fits the examples. The host did not exercise ESP TLS, packet limits, actual MQTT callback timing, Wi-Fi or NTP. Initial setup waits for Wi-Fi and UTC. Long connection attempts can delay the loop. Real 60-second cadence, recovery within 30 seconds, ESP.restart behavior in Wokwi and full backlog drain remain unverified.
+Static D6 review found all ten telemetry fields, numeric types, UTC and boot/sequence IDs, device topics, QoS 1, retain false, CA configuration, stored-ack matching and bounded RAM replay. The 2048-byte MQTT buffer fits the examples. The host did not exercise ESP TLS, packet limits, actual MQTT callback timing, Wi-Fi or NTP. Initial setup waits for Wi-Fi and UTC. Long connection attempts can delay the loop. The host run cannot establish real cadence, recovery within 30 seconds, ESP.restart behavior or full backlog drain.
 
 ## Repeat in this prepared Windows worktree
 
